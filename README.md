@@ -76,7 +76,7 @@ All git commands the manager runs use an isolated empty `core.hooksPath`, so no 
 
 ### Updating the app · syncing between machines
 
-- **Software update** (Settings): the installed release shows as a git tag (`vX.Y.Z`). "Check for Updates" fetches only when clicked; applying is non-destructive — refused while you have uncommitted changes, and merge conflicts roll back automatically, touching nothing. Your skill edits and app updates never fight: your commits live in `library/`, releases only touch code.
+- **Software update** (Settings): the installed release shows as a git tag (`vX.Y.Z`). "Check for Updates" fetches only when clicked; applying is non-destructive — refused while you have uncommitted changes, and merge conflicts roll back automatically, touching nothing. Once merged, the manager restarts in place (execv swaps the process image, so the PID stays put and neither launchd nor Task Scheduler notices) and the page reloads itself once the service is back — no restart command to remember. Your skill edits and app updates never fight: your commits live in `library/`, releases only touch code.
 - **Backup · multi-machine sync** (Settings): bind your own **private** repo, then "Sync Now" pulls the other machine's commits and pushes yours — one library, one history, nothing extra to maintain. Toggle states are snapshotted into the repo on every sync and restored on the other machine with one click. Sync only ever pushes to your private remote; the public repo is fetch-only (there is no code path that pushes to it, and regression tests pin that).
 - On the other computer, `git clone <your private repo>` **is** the full install — the app and all your skills come with it.
 

@@ -11,281 +11,336 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://skills.liangai.org/screenshot.png">
 <script defer src="https://analytics.liangai.org/script.js" data-website-id="3c57e0ff-fa6c-4da7-85f9-a310036c21fa"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234655d4'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='%23fff'%3E✦%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231f7a5c'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='%23fff'%3E✦%3C/text%3E%3C/svg%3E">
 <style>
+/* 设计方向「工作台」:暖灰底、单一绿色强调(绿 = 已启用,是这个产品的核心语义)、
+   技能名用等宽字、卡片不用阴影靠 1px 描边。所有颜色只从这组 token 取。 */
 :root{
-  --bg:#f4f5f7;--panel:#fbfbfc;--card:#fff;--ink:#181f2a;--muted:#68717f;--faint:#98a0ac;
-  --line:#e4e7ec;--accent:#4655d4;--accent-soft:#eef0fd;--accent-ink:#3743ad;
-  --ok:#188945;--okbg:#e3f5ea;--warn:#96620b;--warnbg:#fdf2d7;--bad:#c22f2f;--badbg:#fde7e7;
-  --info:#215fb0;--infobg:#e6effc;--shadow:0 1px 2px rgba(16,24,40,.05);
+  --bg:#f7f6f3;--panel:#f1efea;--panel-2:#ece9e2;--card:#fff;
+  --ink:#1c1b18;--muted:#6b675e;--faint:#9c978c;
+  --line:#e6e2da;--line-strong:#d6d1c6;--line-soft:#efece6;
+  --accent:#1f7a5c;--accent-soft:#e4f2ec;--accent-ink:#165c45;--accent-line:#bfe0d1;
+  --ok:#1f7a5c;--okbg:#e4f2ec;
+  --warn:#7a4e00;--warnbg:#fbf0d6;--bad:#b83232;--badbg:#fbe5e5;
+  --info:#2a5fa8;--infobg:#e6eefb;
   --agent-alt:#8a3fa8;   /* 用量拆分里第五个 agent 的分类色:不复用 --bad,红点会被读成出错 */
-  --r:12px;--rs:8px;
+  --shadow-pop:0 8px 24px rgba(28,27,24,.14);
+  --r:10px;--rs:7px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 @media(prefers-color-scheme:dark){:root{
-  --bg:#101318;--panel:#161a21;--card:#1b202a;--ink:#e8ebf1;--muted:#9aa4b2;--faint:#6b7482;
-  --line:#2a303c;--accent:#7d8cf8;--accent-soft:#232a4d;--accent-ink:#aab4ff;
-  --ok:#5fd08c;--okbg:#15301f;--warn:#e8b34c;--warnbg:#38290e;--bad:#f27b7b;--badbg:#3d1a1a;
-  --info:#7fb0ee;--infobg:#16273f;--shadow:none;
+  --bg:#171614;--panel:#1d1c19;--panel-2:#26241f;--card:#222120;
+  --ink:#ebe8e2;--muted:#a19c92;--faint:#726d64;
+  --line:#2f2d29;--line-strong:#3d3a34;--line-soft:#2a2825;
+  --accent:#4fb890;--accent-soft:#1c3a2f;--accent-ink:#8ad6b5;--accent-line:#2c5a47;
+  --ok:#4fb890;--okbg:#1c3a2f;
+  --warn:#e8b34c;--warnbg:#3a2c0f;--bad:#f27b7b;--badbg:#3d1a1a;
+  --info:#7fb0ee;--infobg:#16273f;
   --agent-alt:#c78ade;
+  --shadow-pop:0 8px 24px rgba(0,0,0,.5);
 }}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);display:flex;
-font:14.5px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif}
+font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+-webkit-font-smoothing:antialiased}
+svg{flex:none}
+.mono{font-family:var(--mono);font-size:12px}
 
 /* ---- 侧边栏 ---- */
-.side{width:212px;flex:none;background:var(--panel);border-right:1px solid var(--line);
-display:flex;flex-direction:column;padding:16px 12px 12px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:8px;padding:2px 8px 16px}
-.brand .logo{width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;
-display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
-.brand b{font-size:16px;display:block;line-height:1.2}
-.brand .sub{font-size:12px;color:var(--faint)}
+.side{width:232px;flex:none;background:var(--panel);border-right:1px solid var(--line);
+display:flex;flex-direction:column;padding:20px 14px 16px;position:sticky;top:0;height:100vh;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;
+display:flex;align-items:center;justify-content:center;flex:none}
+.brand .logo svg{width:16px;height:16px}
+.brand b{font-size:15px;font-weight:650;display:block;line-height:1.2}
+.brand .sub{font-size:11px;color:var(--faint)}
 .nav{display:flex;flex-direction:column;gap:2px}
-.nav button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;
-background:none;color:var(--muted);font:inherit;font-size:14px;border-radius:var(--rs);
-cursor:pointer;text-align:left}
-.nav button:hover{background:var(--accent-soft);color:var(--accent-ink)}
-.nav button.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
-.nav svg{width:17px;height:17px;flex:none}
-.nav .cnt{margin-left:auto;font-size:12px;color:var(--faint);font-weight:400}
-.sidefoot{margin-top:auto;padding:8px;font-size:12px;color:var(--faint);line-height:1.9}
-.sidefoot .st{display:flex;align-items:center;gap:4px}
-.sidefoot .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;
+border:1px solid transparent;background:none;color:var(--muted);font:inherit;font-size:13.5px;
+border-radius:var(--rs);cursor:pointer;text-align:left;justify-content:flex-start;transition:background .12s,color .12s}
+.nav button:hover{background:var(--panel-2);color:var(--ink)}
+.nav button.active{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:600}
+.nav svg{width:17px;height:17px}
+.nav .cnt{margin-left:auto;font-size:11px;color:var(--faint);font-weight:500}
+.sidefoot{margin-top:auto;padding:0 10px;font-size:11.5px;color:var(--faint);display:flex;flex-direction:column;gap:6px}
+.sidefoot .st{display:flex;align-items:center;gap:7px}
+.sidefoot .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
 .sidefoot .st.on::before{background:var(--ok)}
+.sidefoot .ver{font-family:var(--mono);font-size:11px;cursor:pointer}
+.sidefoot .ver:hover{color:var(--ink)}
 
 /* ---- 主区 ---- */
 .main{flex:1;min-width:0;height:100vh;overflow-y:auto}
-.page{max-width:920px;margin:0 auto;padding:24px 28px 96px}
-.pagehead{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px;flex-wrap:wrap}
-.pagehead h1{font-size:20px;margin:0;letter-spacing:.2px}
-.pagehead .sub{flex-basis:100%;color:var(--muted);font-size:12px;margin-top:2px}
+.page{max-width:1080px;margin:0 auto;padding:28px 36px 90px}
+.page.wide{max-width:1400px}
+.pagehead{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.pagehead h1{font-size:22px;font-weight:650;margin:0;letter-spacing:-.2px;line-height:1.25}
+.pagehead .sub{flex-basis:100%;color:var(--muted);font-size:13px;margin-top:2px}
 .pagehead .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-padding:16px 16px;margin-top:12px;box-shadow:var(--shadow)}
-.card h2{font-size:14px;margin:0 0 4px}
-.hint{font-size:12px;color:var(--muted)}
-.warnbox{background:var(--warnbg);color:var(--warn);border-radius:var(--rs);padding:8px 12px;
-font-size:12px;margin-top:8px}
-.banner{background:var(--infobg);color:var(--info);border-radius:var(--r);padding:12px 16px;
-margin-top:12px;font-size:14px}
-.banner b{display:block;margin-bottom:2px}
-.banner a{color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:14px}
+.card h2{font-size:14.5px;margin:0 0 4px;font-weight:650}
+.sect{font-size:11.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--faint);margin:22px 0 0}
+.hint{font-size:12.5px;color:var(--muted)}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);color:var(--warn);
+border-radius:var(--r);padding:10px 14px;font-size:13px;margin-top:10px;line-height:1.55}
+.warnbox>svg{width:16px;height:16px;margin-top:2px}
+.warnbox>span{min-width:0}
+.banner{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+padding:14px 18px;margin-bottom:14px;font-size:13px;color:var(--muted);line-height:1.7}
+.banner b{display:block;color:var(--ink);margin-bottom:2px}
+.banner a{color:var(--accent-ink);white-space:nowrap;margin-left:auto;align-self:flex-start}
 
 /* ---- 控件 ---- */
-button{font:inherit;font-size:12px;padding:4px 12px;border-radius:var(--rs);
+button{font:inherit;font-size:13px;height:32px;padding:0 12px;border-radius:var(--rs);
 border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
-transition:border-color .12s,color .12s}
-button:hover{border-color:var(--accent);color:var(--accent-ink)}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
-button.primary:hover{opacity:.92;color:#fff}
-button.ghost{border-color:transparent;color:var(--muted)}
-button.ghost:hover{color:var(--accent-ink);border-color:transparent;background:var(--accent-soft)}
-button.danger:hover{border-color:var(--bad);color:var(--bad)}
+display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+transition:border-color .12s,color .12s,background .12s}
+button svg{width:14px;height:14px}
+button:hover{border-color:var(--line-strong);background:var(--panel)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
+button.ghost{border-color:transparent;background:none;color:var(--muted)}
+button.ghost:hover{color:var(--ink);background:var(--panel-2);border-color:transparent}
+button.danger:hover{color:var(--bad);background:var(--badbg)}
+button.icon{width:32px;padding:0;color:var(--muted)}
+button.icon svg{width:15px;height:15px}
+button.sm{height:26px;padding:0 9px;font-size:12px}
 button:disabled{opacity:.45;cursor:default;pointer-events:none}
-.sortdir{min-width:34px;padding:8px 8px;font-size:14px;line-height:1;text-align:center;border-color:var(--line)}
-.refreshbtn{padding:4px 8px;line-height:0;display:inline-flex;align-items:center;justify-content:center}
-.refreshbtn svg{width:16px;height:16px}
-.refreshbtn.spin svg{animation:spin .6s linear}
+button.refreshbtn.spin svg{animation:spin .6s linear}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* ---- 拆分按钮(主操作 + 下拉次选项) ---- */
+/* 拆分按钮 / 下拉 */
 .splitbtn{display:inline-flex;position:relative}
-.splitbtn>button{border-radius:var(--rs) 0 0 var(--rs);border-right:none}
-.splitbtn>details.dropdown{position:relative}
-.splitbtn>details.dropdown>summary{list-style:none;display:flex;align-items:center;justify-content:center;
-  width:26px;height:100%;font-size:12px;padding:4px 4px;border-radius:0 var(--rs) var(--rs) 0;
-  border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;
-  transition:border-color .12s,color .12s}
-.splitbtn>details.dropdown>summary::-webkit-details-marker{display:none}
-.splitbtn>details.dropdown>summary:hover{border-color:var(--accent);color:var(--accent-ink)}
-.splitbtn>details.dropdown[open]>summary{border-color:var(--accent);color:var(--accent-ink)}
-.dropdown-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:220px;z-index:20;
-  background:var(--card);border:1px solid var(--line);border-radius:var(--rs);box-shadow:0 6px 20px rgba(16,24,40,.12);
-  padding:4px;display:flex;flex-direction:column;gap:2px}
-.dropdown-menu button{width:100%;text-align:left;border:none;background:none;padding:8px 8px;
-  border-radius:4px;display:flex;flex-direction:column;gap:1px;align-items:flex-start}
-.dropdown-menu button:hover{background:var(--accent-soft);border-color:transparent;color:var(--ink)}
-.dropdown-menu button .dd-sub{font-size:12px;color:var(--faint);font-weight:400}
-input[type=text],select{font:inherit;font-size:14px;padding:8px 12px;
+details.dropdown{position:relative}
+details.dropdown>summary{list-style:none;cursor:pointer}
+details.dropdown>summary::-webkit-details-marker{display:none}
+details.dropdown>summary.btn{height:32px;padding:0 10px 0 12px;border-radius:var(--rs);border:1px solid var(--line);
+background:var(--card);color:var(--ink);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+details.dropdown>summary.btn svg{width:12px;height:12px;color:var(--muted)}
+details.dropdown>summary.btn:hover,details.dropdown[open]>summary.btn{border-color:var(--line-strong);background:var(--panel)}
+.dropdown-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:240px;z-index:20;
+background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-pop);
+padding:5px;display:flex;flex-direction:column;gap:1px}
+.dropdown-menu button{width:100%;height:auto;text-align:left;border:none;background:none;padding:7px 10px;
+border-radius:6px;display:flex;flex-direction:column;gap:1px;align-items:flex-start}
+.dropdown-menu button:hover{background:var(--panel);border-color:transparent;color:var(--ink)}
+.dropdown-menu button .dd-sub{font-size:11px;color:var(--faint);font-weight:400;white-space:normal;line-height:1.4}
+.dropdown-menu hr{border:none;border-top:1px solid var(--line);margin:4px 0}
+input[type=text],select{font:inherit;font-size:13px;height:32px;padding:0 11px;
 border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-textarea{width:100%;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);
-border-radius:var(--rs);padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
-pre{font-size:12px;color:var(--muted);overflow-x:auto;margin:4px 0 0;white-space:pre-wrap}
-.mono{font:12px ui-monospace,Menlo,Consolas,monospace}
+.search{position:relative;display:inline-flex;align-items:center}
+.search svg{position:absolute;left:11px;width:14px;height:14px;color:var(--faint);pointer-events:none}
+.search input{padding-left:32px;width:300px;height:34px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+textarea{width:100%;font:13px/1.55 var(--mono);border:1px solid var(--line);
+border-radius:var(--rs);padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+pre{font-size:12px;color:var(--muted);overflow-x:auto;margin:6px 0 0;white-space:pre-wrap}
+.segmented{display:inline-flex;background:var(--panel-2);border-radius:8px;padding:3px;gap:2px}
+.segmented button,.segmented span{height:24px;border:none;background:none;color:var(--muted);font:inherit;font-size:12.5px;
+padding:0 12px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,color .12s}
+.segmented button:hover{color:var(--ink);background:none;border-color:transparent}
+.segmented button.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(28,27,24,.08)}
+.segmented button.ic{width:28px;padding:0}
+.segmented button.ic svg{width:14px;height:14px}
+label.hint input[type=checkbox],label.hint input[type=radio]{accent-color:var(--accent);margin-right:5px}
 
 /* ---- 徽章 ---- */
-.tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;padding:1px 8px;flex:none;
-border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;font-weight:500}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:1px 8px;flex:none;
+border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;font-weight:500;line-height:1.6}
+.tag svg{width:10px;height:10px}
 .tag.src-own{background:transparent}
 .tag.src-ref{background:var(--infobg);color:var(--info);border-color:transparent}
-.tag.src-copy{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.tag.src-copy{background:var(--panel);color:var(--muted);border-color:transparent}
 .tag.done{background:var(--okbg);color:var(--ok);border-color:transparent}
 .tag.miss{color:var(--bad);border-color:var(--bad)}
-.usage-badge{display:inline-flex;align-items:center;gap:2px;font-size:12px;padding:1px 8px;flex:none;
-border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums;cursor:default;position:relative}
-.usage-badge.hot{background:var(--accent-soft);color:var(--accent-ink);cursor:help}
-.usage-badge.cold{background:transparent;color:var(--faint);font-weight:500;border:1px solid var(--line)}
+.usage-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:1px 8px;flex:none;
+border-radius:99px;font-weight:600;font-variant-numeric:tabular-nums;cursor:help;position:relative;
+background:var(--panel);color:var(--muted);line-height:1.6}
+.usage-badge svg{width:10px;height:10px}
 .bar-num:has(.usage-hovercard){cursor:help}
 /* 纯 CSS 悬浮卡:锚在触发元素上、绝对定位,不用 JS 摆位,所以绝不会跳/漂移 */
 .usage-hovercard{position:absolute;z-index:60;top:calc(100% + 8px);left:50%;
 opacity:0;visibility:hidden;transform:translateX(-50%) translateY(-4px);
 transition:opacity .13s ease,transform .13s ease;pointer-events:none;
-background:var(--card);border:1px solid var(--line);border-radius:8px;
-box-shadow:0 8px 24px rgba(0,0,0,.16);padding:8px 12px;min-width:158px;text-align:left;
+background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+box-shadow:var(--shadow-pop);padding:10px 12px;min-width:158px;text-align:left;
 white-space:nowrap;font-weight:400;font-size:12px}
 .usage-badge:hover .usage-hovercard,.bar-num:hover .usage-hovercard{
 opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
-.uhc-bar{display:flex;height:6px;border-radius:2px;overflow:hidden;background:var(--panel);margin-bottom:8px}
+.uhc-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--panel-2);margin-bottom:8px}
 .uhc-bar span{height:100%}
-.uhc-row{display:flex;align-items:center;gap:4px;color:var(--muted);padding:2px 0}
+.uhc-row{display:flex;align-items:center;gap:6px;color:var(--muted);padding:2px 0}
 .uhc-dot{width:7px;height:7px;border-radius:50%;flex:none}
 .uhc-row b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
-.uhc-pct{color:var(--faint);font-size:12px;min-width:32px;text-align:right}
+.uhc-pct{color:var(--faint);font-size:11px;min-width:32px;text-align:right}
 
-/* ---- 技能卡(紧凑两列,同「使用情况」) ---- */
-.chips{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0 2px}
-.chip{font-size:12px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);
-background:var(--card);color:var(--muted);cursor:pointer;user-select:none}
-.chip.active{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:500}
-.skgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-@media(max-width:820px){.skgrid{grid-template-columns:1fr}}
+/* ---- 技能卡 ---- */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.toolbar .right{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12.5px}
+.skgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:900px){.skgrid{grid-template-columns:1fr}}
 .skcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-padding:12px 12px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
-.sk-head{display:flex;gap:4px;align-items:center;min-width:0}
-.sk-name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-flex:1 1 auto;min-width:0}
-.sk-desc{color:var(--muted);font-size:12px;line-height:1.55;margin:2px 0 8px;
+padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:border-color .12s}
+.skcard:hover{border-color:var(--line-strong)}
+.sk-head{display:flex;gap:8px;align-items:center;min-width:0}
+.sk-name{font-family:var(--mono);font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+flex:0 1 auto;min-width:0}
+.sk-desc{color:var(--muted);font-size:12.5px;line-height:1.55;margin:0;
 display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sk-acts{margin-left:auto;display:flex;flex:none;gap:2px}
-.sk-acts button{padding:2px 8px;font-size:12px;line-height:1.4}
+.sk-acts{margin-left:auto;display:flex;flex:none;gap:2px;opacity:.55;transition:opacity .12s}
+.skcard:hover .sk-acts{opacity:1}
+.sk-acts button{height:24px;width:24px;padding:0;border-color:transparent;background:none;color:var(--muted)}
+.sk-acts button:hover{color:var(--ink);background:var(--panel-2)}
+.sk-acts button.danger:hover{color:var(--bad);background:var(--badbg)}
+.sk-acts svg{width:14px;height:14px}
 .src-link{color:inherit;text-decoration:none;cursor:pointer;max-width:110px;overflow:hidden;
 text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
 .src-link:hover{text-decoration:underline}
 /* 勾选式技能卡(组合编辑器用):整卡可点,勾上高亮 */
 .skcard.sel{cursor:pointer}
 .skcard.sel:hover{border-color:var(--accent)}
-.skcard.sel.on{background:var(--accent-soft);border-color:var(--accent)}
-.skcard.sel .se-head{display:flex;align-items:center;gap:8px;min-width:0}
-.skcard.sel input[type=checkbox]{flex:none;width:15px;height:15px;cursor:pointer}
-.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;
-border-radius:99px;border:1.5px solid var(--line);cursor:pointer;color:var(--muted);
-user-select:none;background:var(--card);transition:border-color .12s}
-.pill:hover{border-color:var(--accent)}
-.pill.on{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:500}
-.pill.on::before{content:"✓"}
+.skcard.sel.on{background:var(--accent-soft);border-color:var(--accent-line)}
+.skcard.sel .se-head{display:flex;align-items:center;gap:7px;min-width:0}
+.skcard.sel input[type=checkbox]{flex:none;width:15px;height:15px;cursor:pointer;accent-color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;height:24px;padding:0 10px;
+border-radius:99px;border:1px solid var(--line);cursor:pointer;color:var(--faint);
+user-select:none;background:var(--card);transition:border-color .12s,color .12s,background .12s;white-space:nowrap}
+.pill svg{width:11px;height:11px}
+.pill:hover{border-color:var(--line-strong);color:var(--ink)}
+.pill.on{background:var(--okbg);border-color:var(--accent-line);color:var(--accent-ink);font-weight:600;padding-left:8px}
+.pill.on:hover{border-color:var(--accent)}
 .pill.warn{border-color:var(--warn);color:var(--warn)}
 .pill.add{border-style:dashed;color:var(--faint)}
-.pills{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:auto}
-.sk-meta{margin-top:8px;font-size:12px;color:var(--faint);display:flex;flex-wrap:wrap;gap:2px 12px;cursor:default}
-.sk-meta b{font-weight:500;color:var(--muted);margin-right:4px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.sk-meta{font-size:10.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:3px 14px;cursor:default}
+.sk-meta b{font-weight:500;margin-right:4px}
+
+/* ---- 矩阵视图 ---- */
+.matrix-wrap{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:auto;max-height:calc(100vh - 260px)}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.matrix th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font-weight:600;font-size:11px;
+color:var(--muted);letter-spacing:.3px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.matrix th svg{width:12px;height:12px;vertical-align:-2px}
+.matrix th.c,.matrix td.c{text-align:center}
+.matrix th.c{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.matrix td{padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.matrix tr:last-child td{border-bottom:none}
+.matrix tbody tr:hover td{background:var(--panel)}
+.matrix td.name{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.matrix td.name .sk-acts{display:inline-flex;vertical-align:middle;margin-left:4px;opacity:0}
+.matrix tr:hover td.name .sk-acts{opacity:1}
+.matrix td.desc{color:var(--muted);font-size:12.5px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matrix td.num{font-family:var(--mono);color:var(--muted);text-align:center;font-size:12px}
+.cell{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;cursor:pointer;
+border:1px solid var(--line);background:var(--card);transition:border-color .12s,background .12s}
+.cell svg{width:12px;height:12px}
+.cell:hover{border-color:var(--accent)}
+.cell.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cell.on:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.cell.warn{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.cell.na{border-color:transparent;color:var(--line-strong);cursor:default}
 
 /* ---- 使用情况 ---- */
-.usegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-@media(max-width:760px){.usegrid{grid-template-columns:1fr}}
-.usecard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-padding:16px 16px;box-shadow:var(--shadow)}
-.usecard h3{font-size:14px;margin:0;display:flex;align-items:center;gap:8px}
+.usegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:820px){.usegrid{grid-template-columns:1fr}}
+.usecard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px}
+.usecard h3{font-size:14px;margin:0;display:flex;align-items:center;gap:8px;font-weight:650}
 .usecard h3 .n{margin-left:auto;font-size:12px;color:var(--faint);font-weight:400}
-.usecard .path{font-size:12px;color:var(--faint);margin:1px 0 8px;word-break:break-all}
-.loc-ico{width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);
-display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.usecard .path{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin:2px 0 12px;word-break:break-all}
+.loc-ico{width:26px;height:26px;border-radius:7px;background:var(--panel-2);color:var(--ink);
+display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;font-family:var(--mono)}
+.loc-ico svg{width:14px;height:14px}
 /* ---- 用量分析 ---- */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 18px}
 @media(max-width:820px){.kpi-grid{grid-template-columns:1fr 1fr}}
-.kpi-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-padding:16px 16px;box-shadow:var(--shadow);overflow:hidden}
-.kpi-card.hero::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
-background:linear-gradient(90deg,var(--accent),#8b6ff0)}
-.kpi-label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.3px;text-transform:uppercase}
-.kpi-num{font-size:25px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-.kpi-sub{font-size:12px;color:var(--faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.segmented{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
-.segmented button{border:none;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:500;
-padding:4px 12px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
-.segmented button:hover{color:var(--ink)}
-.segmented button.active{background:var(--accent);color:#fff}
-.lb-table{width:100%;border-collapse:collapse;font-size:12px}
-.lb-table th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.2px;
-text-transform:uppercase;padding:0 8px 8px;border-bottom:1px solid var(--line)}
-.lb-table td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.kpi-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;overflow:hidden}
+.kpi-card.hero{border-color:var(--accent-line);background:var(--accent-soft)}
+.kpi-card.hero .kpi-label,.kpi-card.hero .kpi-sub{color:var(--accent-ink)}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.kpi-num{font-size:28px;font-weight:650;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.1}
+.kpi-sub{font-size:12px;color:var(--faint);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-table{width:100%;border-collapse:collapse;font-size:13px}
+.lb-table th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.3px;
+text-transform:uppercase;padding:0 10px 9px;border-bottom:1px solid var(--line)}
+.lb-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
 .lb-table tr:last-child td{border-bottom:none}
-.lb-table tbody tr{transition:background .12s}
-.lb-table tbody tr:hover{background:var(--accent-soft)}
+.lb-table tbody tr:hover{background:var(--panel)}
 .lb-table td.num,.lb-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lb-table td.strong{font-weight:700;color:var(--accent-ink)}
 .lb-table tr.muted-row td{color:var(--faint)}
 .lb-name{display:flex;align-items:center;gap:8px;min-width:0}
-.lb-name b{font:12.5px ui-monospace,Menlo,Consolas,monospace;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank-badge{flex:none;width:20px;height:20px;border-radius:4px;font-size:12px;font-weight:700;
-display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--faint)}
+.lb-name b{font:12.5px var(--mono);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-badge{flex:none;width:20px;height:20px;border-radius:6px;font-size:10.5px;font-weight:700;
+display:flex;align-items:center;justify-content:center;background:var(--panel-2);color:var(--faint)}
 .rank-badge.r1{background:var(--accent);color:#fff}
 .rank-badge.r2,.rank-badge.r3{background:var(--accent-soft);color:var(--accent-ink)}
 .bar-cell{min-width:140px}
-.bar-row{display:flex;align-items:center;gap:8px}
-.bar-track{flex:1;height:7px;border-radius:4px;background:var(--panel);overflow:hidden}
-.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-soft),var(--accent));border-radius:4px;
-transition:width .5s cubic-bezier(.16,1,.3,1)}
-.bar-num{position:relative;flex:none;min-width:24px;text-align:right;font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.bar-row{display:flex;align-items:center;gap:9px}
+.bar-track{flex:1;height:6px;border-radius:3px;background:var(--panel-2);overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.bar-num{position:relative;flex:none;min-width:24px;text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .untracked-note{margin-top:12px}
-.adv-card{margin-bottom:16px}
+.adv-card{margin-bottom:14px}
 .adv-sec{margin-top:12px}
-.adv-sec h3{margin:0 0 2px;font-size:12px;color:var(--muted);font-weight:500}
-.adv-sec h3 .hint{font-weight:400;margin-left:4px}
-.adv-item{display:flex;align-items:center;gap:8px;padding:8px 8px;border:1px solid var(--line);
-border-radius:8px;font-size:12px;margin-top:4px;flex-wrap:wrap}
-.adv-item>b{font:12.5px ui-monospace,Menlo,Consolas,monospace;font-weight:500;cursor:pointer}
+.adv-sec h3{margin:0 0 2px;font-size:12.5px;color:var(--muted);font-weight:600}
+.adv-sec h3 .hint{font-weight:400;margin-left:6px}
+.adv-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid var(--line);
+border-radius:var(--rs);font-size:13px;margin-top:6px;flex-wrap:wrap}
+.adv-item>b{font:12.5px var(--mono);font-weight:600;cursor:pointer}
 .adv-item>b:hover{color:var(--accent-ink)}
-.adv-tag{flex:none;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;
-background:var(--panel);color:var(--warn)}
-.adv-tag.info{color:var(--info)}
-.adv-tax{font-size:12px;color:var(--muted);margin-top:8px}
+.adv-tag{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warnbg);color:var(--warn)}
+.adv-tag.info{background:var(--infobg);color:var(--info)}
+.adv-tax{font-size:13px;color:var(--muted);margin-top:10px}
 
 /* ---- 来源 ---- */
-.srcskill{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.srcskill{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
 .srcskill:last-child{border-bottom:none}
-.pendbox{background:var(--infobg);border-radius:var(--rs);padding:12px 12px;margin-top:8px;font-size:12px;color:var(--info)}
+.srcskill>b{font-family:var(--mono);font-size:12.5px}
+.pendbox{background:var(--infobg);border-radius:var(--rs);padding:11px 14px;margin-top:10px;font-size:13px;color:var(--info)}
 .pendbox b{display:block;margin-bottom:2px}
+.pendbox pre{color:inherit;opacity:.85}
 
 /* ---- 弹层 ---- */
-dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);
-width:min(860px,94vw);padding:20px 20px}
-dialog::backdrop{background:rgba(10,14,20,.45)}
-dialog h2{margin:0 0 8px;font-size:16px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+width:min(860px,94vw);padding:20px 22px;box-shadow:var(--shadow-pop)}
+dialog::backdrop{background:rgba(20,18,14,.45)}
+dialog h2{margin:0 0 10px;font-size:16px;font-weight:650}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);
-color:var(--bg);padding:8px 20px;border-radius:12px;font-size:12px;opacity:0;transition:.25s;
+color:var(--bg);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;
 pointer-events:none;max-width:82vw;z-index:99}
 .toast.show{opacity:.96}
-.empty{color:var(--faint);font-size:12px;padding:20px 0;text-align:center}
+.empty{color:var(--faint);font-size:13px;padding:28px 0;text-align:center}
 .diff-pre{background:var(--panel);border:1px solid var(--line);border-radius:var(--rs);
-padding:12px 12px;max-height:58vh;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+padding:12px 14px;max-height:58vh;overflow:auto;font:12.5px/1.55 var(--mono);
 white-space:pre-wrap;word-break:break-word;margin:0}
 .df-h{color:var(--muted)}
 .df-add{color:var(--ok)}
 .df-del{color:var(--bad)}
-.warnbox .dv-item{display:inline-block;background:rgba(0,0,0,.05);border-radius:4px;padding:1px 8px;margin:2px 4px 2px 0}
+.warnbox .dv-item{display:inline-block;background:rgba(0,0,0,.05);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0}
 .warnbox .dv-link{color:inherit;text-decoration:underline;cursor:pointer;font-size:12px;margin-left:4px;opacity:.85}
 .warnbox .dv-link:hover{opacity:1}
-code{background:rgba(0,0,0,.07);border-radius:4px;padding:0 4px;font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--panel-2);border-radius:4px;padding:0 4px;font-family:var(--mono);font-size:.92em}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--info);
 border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.restart-note{display:flex;align-items:center;gap:8px}
 
 @media(max-width:860px){
   body{flex-direction:column}
-  .side{width:100%;height:auto;position:static;flex-direction:row;align-items:center;
-  padding:8px 12px;gap:4px;overflow-x:auto}
-  .brand{padding:0 4px 0 0}.brand .sub{display:none}
-  .nav{flex-direction:row}.nav button{padding:8px 8px;white-space:nowrap}
+  .side{width:100%;height:auto;position:static;flex-direction:row;align-items:center;padding:10px 12px;gap:6px;overflow-x:auto}
+  .brand{padding:0 6px 0 0}.brand .sub{display:none}
+  .nav{flex-direction:row}.nav button{padding:7px 10px;white-space:nowrap}
   .nav .cnt{display:none}.sidefoot{display:none}
-  .main{height:auto}.page{padding:16px 12px 64px}
+  .main{height:auto}.page{padding:16px 14px 70px}
+  .search input{width:100%}
 }
+
 </style></head><body>
 
 <aside class="side">
-  <div class="brand"><div class="logo">✦</div><div><b data-i18n="app_name">技能库</b><span class="sub" data-i18n="app_sub">一处管理 · 处处可用</span></div></div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5L9 15M15 9l2.5-2.5"/></svg></div><div><b data-i18n="app_name">技能库</b><span class="sub" data-i18n="app_sub">一处管理 · 处处可用</span></div></div>
   <nav class="nav" id="nav"></nav>
   <div class="sidefoot" id="sidefoot"></div>
 </aside>
@@ -305,9 +360,9 @@ border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;v
 
 <dialog id="ask">
   <h2 id="askTitle"></h2>
-  <div class="hint" id="askHint" style="margin-bottom:8px"></div>
+  <div class="hint" id="askHint" style="margin-bottom:10px"></div>
   <div id="askBody"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:12px">
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
     <button data-i18n="ask_cancel" onclick="ask.close()">取消</button>
     <button class="primary" id="askOk" data-i18n="ask_ok">确定</button>
   </div>
@@ -581,22 +636,6 @@ python3 webui.py   <span class="c"># 打开 http://127.0.0.1:7799</span></pre>
 
 
 <script>
-const $=s=>document.querySelector(s);
-const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-const base=p=>p.split(/[\\/]/).filter(Boolean).pop();
-const TOKEN="demo";
-let S=null, TAB=localStorage.getItem("tab")||"skills", FILTER="all", ED=null, SE_ORIG=null;
-let SKILL_SORT=localStorage.getItem("sk_sort")||"name";
-if(SKILL_SORT==="default")SKILL_SORT="name";   // 兼容旧 localStorage
-const SORT_DEFAULT_DIR={name:"asc",refs:"desc",uses:"desc",created:"desc",updated:"desc"};
-let SKILL_DIR=localStorage.getItem("sk_dir")||SORT_DEFAULT_DIR[SKILL_SORT]||"desc";
-let USAGE=null, USAGE_LOADING=false;
-let LANG=localStorage.getItem("lang")||detectLang();
-function detectLang(){
-  const bl=(navigator.language||navigator.languages?.[0]||"").toLowerCase();
-  return bl.startsWith("en")?"en":"zh";
-}
-
 const I18N={
 zh:{
 app_name:"技能库",app_sub:"一处管理 · 处处可用",
@@ -626,6 +665,12 @@ t_place_project:"项目 PATH(.KIND)",few_more_suffix:" 等",
 w_broken_msg:"PLACE 有 COUNT 个失联的技能链接(NAMES),把开关拨掉即可清除",
 w_unmanaged_msg:"PLACE 有 COUNT 个技能还没进库(NAMES),可用「SCANBTN」接管",
 w_stale_msg:"项目 PATH 目录已不存在,可在「使用情况」页点\"CLEANBTN\"",
+view_cards:"卡片视图",view_matrix:"矩阵视图(一行一个技能,一列一个放置点)",
+dd_add:"引入",dd_add_hint:"把本机散装技能或别人的技能收进库里",dd_sources_sub:"下载别人的技能仓库,按需引入",
+col_desc:"说明",upd_restarting:"更新已合入,管理台正在原地重启,几秒后自动刷新…",
+upd_restart_fail:"更新已合入,但服务没有按时回来。macOS 执行 launchctl kickstart -k gui/$UID/com.skills-hub.webui,其他平台重新运行 webui.py",
+w_aliased_same:",且与 NAMES 是同一个目录",
+w_aliased_msg:"PLACE 的目录 ROOT 是指向 PATHR 的软链接SAME——这里的开关会串到别处,已暂停该位置的开关。多半是别的工具改了这个目录;把软链接删掉、恢复成真实目录后刷新即可",
 w_diverged_msg:"PLACE 有 COUNT 个独立副本内容已和库里不同:",
 // onboard
 ob_title:"三句话看懂这个页面",ob_1:"① 你所有的 AI 技能都保存在这台电脑的技能库里,删不丢、改全生效。",
@@ -796,6 +841,12 @@ t_place_project:"Project PATH (.KIND)",few_more_suffix:" and more",
 w_broken_msg:"PLACE has COUNT broken skill link(s) (NAMES) — flip the toggle off to clear",
 w_unmanaged_msg:"PLACE has COUNT skill(s) not yet in the library (NAMES) — use \"SCANBTN\" to adopt",
 w_stale_msg:"Project PATH no longer exists — click \"CLEANBTN\" on the Usage page",
+view_cards:"Card view",view_matrix:"Matrix view (one row per skill, one column per place)",
+dd_add:"Add",dd_add_hint:"Bring loose local skills or other people's skills into the library",dd_sources_sub:"Download a skills repo and import what you need",
+col_desc:"Description",upd_restarting:"Update applied; the manager is restarting in place and will reload in a few seconds…",
+upd_restart_fail:"Update applied but the service did not come back in time. On macOS run launchctl kickstart -k gui/$UID/com.skills-hub.webui; elsewhere rerun webui.py",
+w_aliased_same:", shared with NAMES",
+w_aliased_msg:"PLACE root ROOT is a symlink to PATHRSAME — toggles there would leak elsewhere, so they are paused. Another tool probably rewired this directory; delete the symlink, recreate a real directory and refresh",
 w_diverged_msg:"PLACE has COUNT standalone copy(ies) that differ from the library:",
 ob_title:"This page in 3 sentences",ob_1:"① All your AI skills are stored locally on this machine. Changes propagate everywhere.",
 ob_2:"② Each skill has a row of toggles. Green = enabled there. Click again to disable.",
@@ -927,6 +978,45 @@ m_row_adopt:"Adopt",m_row_adopt_hint:"Source is in a standard skill dir — will
 m_proj_label:"Project",m_empty_count:"places",
 radio_claude:".claude (Claude Code)",radio_codex:".codex (Codex)",radio_agents:".agents (general)",radio_zcode:".zcode (zcode)",radio_workbuddy:".workbuddy (WorkBuddy)"
 }};
+
+const $=s=>document.querySelector(s);
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const base=p=>p.split(/[\\/]/).filter(Boolean).pop();
+const TOKEN="demo";
+let S=null, TAB=localStorage.getItem("tab")||"skills", FILTER="all", ED=null, SE_ORIG=null;
+let SKILL_SORT=localStorage.getItem("sk_sort")||"name";
+if(SKILL_SORT==="default")SKILL_SORT="name";   // 兼容旧 localStorage
+const SORT_DEFAULT_DIR={name:"asc",refs:"desc",uses:"desc",created:"desc",updated:"desc"};
+let SKILL_DIR=localStorage.getItem("sk_dir")||SORT_DEFAULT_DIR[SKILL_SORT]||"desc";
+let USAGE=null, USAGE_LOADING=false;
+let VIEW=localStorage.getItem("sk_view")||"cards";   // 技能页视图:cards | matrix
+/* 行内小图标:统一 24 视口、描边风格;不用 emoji/符号字,深浅色都能跟 currentColor */
+const I={
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+lint:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',
+edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+fork:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>',
+ref:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17l10-10M9 7h8v8"/></svg>',
+bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>',
+list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+};
+let LANG=localStorage.getItem("lang")||detectLang();
+function detectLang(){
+  const bl=(navigator.language||navigator.languages?.[0]||"").toLowerCase();
+  return bl.startsWith("en")?"en":"zh";
+}
+
+/* I18N 文案表见 i18n.js */
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.zh[k]||k}
 function tf(k,vars){let s=t(k);if(vars)for(const[k2,v]of Object.entries(vars))s=s.replace(k2,v);return s}
 function applyI18n(){
@@ -982,16 +1072,17 @@ function originTag(o){
   const url=o.source?sourceUrl(o.source):"";
   const name=esc(trunc(o.source||"",12));
   const link=url?`<a class="src-link" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(o.source||"")}">${name}</a>`:`<span>${name}</span>`;
-  if(o.type==="ref")return `<span class="tag src-ref" title="${t('tag_imported_ref')}">${'⇅'} ${link}</span>`;
-  return `<span class="tag src-copy" title="${t('tag_imported_copy')}">${'⧉'} ${link}</span>`;
+  if(o.type==="ref")return `<span class="tag src-ref" title="${t('tag_imported_ref')}">${I.ref}${link}</span>`;
+  return `<span class="tag src-copy" title="${t('tag_imported_copy')}">${I.fork}${link}</span>`;
 }
-function pill(skill,target,label,state,title){
+function pill(skill,target,label,state,title,isProj){
   const offLabel=LANG==='en'?'Click to disable':'点击关闭';
   const onLabel=LANG==='en'?'Click to enable':'点击开启';
+  const ico=isProj?I.folder:"";
   if(state==="hub-link"||state==="copy-synced")
-    return `<span class="pill on" title="${offLabel} · ${esc(title)}" onclick="toggle('${esc(target)}','${skill}',false)">${esc(label)}</span>`;
+    return `<span class="pill on" title="${offLabel} · ${esc(title)}" onclick="toggle('${esc(target)}','${skill}',false)">${isProj?I.folder:I.check}${esc(label)}</span>`;
   if(state==="absent")
-    return `<span class="pill" title="${onLabel} · ${esc(title)}" onclick="toggle('${esc(target)}','${skill}',true)">${esc(label)}</span>`;
+    return `<span class="pill" title="${onLabel} · ${esc(title)}" onclick="toggle('${esc(target)}','${skill}',true)">${ico}${esc(label)}</span>`;
   const warnTitle=LANG==='en'?'Not managed by this library - see top notice':'这一处不归本库管,见顶部提示';
   return `<span class="pill warn" title="${state}: ${warnTitle}">${esc(label)} ⚠</span>`;
 }
@@ -1015,8 +1106,10 @@ function renderNav(){
     ["settings",t('nav_settings'),""]];
   $("#nav").innerHTML=items.map(([id,label,extra])=>
     `<button class="${TAB===id?'active':''}" onclick="show('${id}')">${ICONS[id]}${label}${extra}</button>`).join("");
-  let sf=S.platform==="darwin"
-    ?`<div class="st ${S.autostart?'on':''}">${S.autostart?t('autostart_on'):t('autostart_off')}</div>`:"";
+  const v=S.app_version||{};
+  const sf=(S.platform==="darwin"
+    ?`<div class="st ${S.autostart?'on':''}">${S.autostart?t('autostart_on'):t('autostart_off')}</div>`:"")
+    +`<div class="ver" title="${t('h_update')}" onclick="show('settings')">${esc(v.tag||"")}${v.head?" · "+esc(v.head.split(" ")[0]):""}</div>`;
   $("#sidefoot").innerHTML=sf;
 }
 
@@ -1044,8 +1137,11 @@ function warningsHtml(){
       return tf('w_broken_msg',{PLACE:placeLabel(w.target),COUNT:w.names.length,NAMES:fewNames(w.names)});
     if(w.kind==="unmanaged")
       return tf('w_unmanaged_msg',{PLACE:placeLabel(w.target),COUNT:w.names.length,NAMES:fewNames(w.names),SCANBTN:t('btn_scan')});
+    if(w.kind==="aliased")
+      return tf('w_aliased_msg',{PLACE:placeLabel(w.target),ROOT:esc("~/."+w.target+"/skills"),PATHR:esc(w.path),
+        SAME:w.names.length?tf('w_aliased_same',{NAMES:w.names.map(k=>placeLabel(k)).join(LANG==='en'?', ':'、')}):""});
     return tf('w_stale_msg',{PATH:esc(w.target),CLEANBTN:t('btn_clean')});   // kind==="stale"
-  }).map(msg=>`<div class="warnbox">⚠ ${msg}</div>`).join("");
+  }).map(msg=>`<div class="warnbox">${I.warn}<span>${msg}</span></div>`).join("");
   if(S.divergences && S.divergences.length){
     const byTarget = {};
     for(const d of S.divergences){ (byTarget[d.target]=byTarget[d.target]||[]).push(d); }
@@ -1055,7 +1151,7 @@ function warningsHtml(){
            <a class="dv-link" onclick="showDiff('${esc(d.name)}','${esc(d.target)}')">${t('w_view_diff')}</a>
            <a class="dv-link" onclick="relink('${esc(d.name)}','${esc(d.target)}')">${t('w_relink')}</a>
          </span>`).join("");
-      html += `<div class="warnbox">⚠ ${tf('w_diverged_msg',{PLACE:placeLabel(target),COUNT:ds.length})}${items}</div>`;
+      html += `<div class="warnbox">${I.warn}<span>${tf('w_diverged_msg',{PLACE:placeLabel(target),COUNT:ds.length})}${items}</span></div>`;
     }
   }
   return html;
@@ -1103,18 +1199,50 @@ function setSkillSort(v){SKILL_SORT=v;SKILL_DIR=SORT_DEFAULT_DIR[v]||"desc";
   localStorage.setItem("sk_sort",v);localStorage.setItem("sk_dir",SKILL_DIR);render()}
 function toggleSkillDir(){SKILL_DIR=SKILL_DIR==="asc"?"desc":"asc";
   localStorage.setItem("sk_dir",SKILL_DIR);render()}
+function skillActs(k){
+  const isRef=k.origin&&k.origin.type==="ref";
+  return `<span class="sk-acts">
+    <button title="${isRef?t('t_view'):t('t_edit')}" onclick="editSkill('${k.name}')">${isRef?I.eye:I.edit}</button>
+    ${isRef?`<button title="${t('t_check_update')}" onclick="checkSource('${esc(k.origin.source)}')">${I.refresh}</button>`:""}
+    ${isRef?`<button title="${t('t_fork')}" onclick="post('/api/source/fork',{name:'${k.name}'})">${I.fork}</button>`:""}
+    <button class="danger" title="${t('t_delete')}" onclick="delSkill('${k.name}')">${I.x}</button></span>`;
+}
+function setView(v){VIEW=v;localStorage.setItem("sk_view",v);render()}
+/* 矩阵视图:一行一个技能、一列一个放置点(全局族 + 已登记的项目目录),格子即开关 */
+function matrixCell(k,target,st,title){
+  if(st==="hub-link"||st==="copy-synced")
+    return `<span class="cell on" title="${esc(title)}" onclick="toggle('${esc(target)}','${k.name}',false)">${I.check}</span>`;
+  if(st==="absent")
+    return `<span class="cell" title="${esc(title)}" onclick="toggle('${esc(target)}','${k.name}',true)"></span>`;
+  if(st==="broken-link")
+    return `<span class="cell warn" title="${st} · ${t('w_relink')}" onclick="toggle('${esc(target)}','${k.name}',false)">${I.x}</span>`;
+  return `<span class="cell warn" title="${st}">${I.warn}</span>`;
+}
+function skillMatrix(){
+  const list=sortSkills(S.skills.filter(skillMatch));
+  if(!list.length)return `<div class="empty">${t('empty_skills')}</div>`;
+  const kinds=visibleKinds();
+  const projs=S.proj_targets;
+  const head=`<tr><th>${t('col_skill')}</th><th>${t('col_desc')}</th>
+    ${kinds.map(x=>`<th class="c" title="${esc(x.root)}">${t('pill_'+x.kind)}</th>`).join("")}
+    ${projs.map(p=>`<th class="c" title="${esc(p.path)}/.${p.kind}/skills">${I.folder} ${esc(projLabel(p.target))}</th>`).join("")}
+    <th class="c" title="${t('sort_uses')}">${I.bolt}</th></tr>`;
+  const rows=list.map(k=>`<tr>
+    <td class="name"><span title="${k.name}">${k.name}</span>${skillActs(k)}</td>
+    <td class="desc" title="${esc(k.desc)}">${esc(k.desc)||`<i>${t('m_no_desc_i')}</i>`}</td>
+    ${kinds.map(x=>`<td class="c">${matrixCell(k,x.kind,k.places[x.kind],t('pill_'+x.kind))}</td>`).join("")}
+    ${projs.map(p=>`<td class="c">${matrixCell(k,p.target,k.places.projects[p.target]||"absent",projLabel(p.target))}</td>`).join("")}
+    <td class="num">${skillUses(k)||"–"}</td></tr>`).join("");
+  return `<div class="matrix-wrap"><table class="matrix"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
 function skillCards(){
   return sortSkills(S.skills.filter(skillMatch)).map(k=>{
     const projPills=Object.entries(k.places.projects).filter(([t,st])=>st!=="absent")
-      .map(([t,st])=>pill(k.name,t,projLabel(t),st,t.replace("::","/.")+"/skills")).join("");
+      .map(([t,st])=>pill(k.name,t,projLabel(t),st,t.replace("::","/.")+"/skills",true)).join("");
     const isRef=k.origin&&k.origin.type==="ref";
     return `<div class="skcard">
       <div class="sk-head"><span class="sk-name" title="${k.name}">${k.name}</span>${originTag(k.origin)}${skillUsageBadge(k)}
-        <span class="sk-acts">
-          <button class="ghost" title="${isRef?t('t_view'):t('t_edit')}" onclick="editSkill('${k.name}')">✍</button>
-          ${isRef?`<button class="ghost" title="${t('t_check_update')}" onclick="checkSource('${esc(k.origin.source)}')">↻</button>`:""}
-          ${isRef?`<button class="ghost" title="${t('t_fork')}" onclick="post('/api/source/fork',{name:'${k.name}'})">⧉</button>`:""}
-          <button class="ghost danger" title="${t('t_delete')}" onclick="delSkill('${k.name}')">✕</button></span></div>
+        ${skillActs(k)}</div>
       <div class="sk-desc" title="${esc(k.desc)}">${esc(k.desc)||`<i>${t('m_no_desc_i')}</i>`}</div>
       <div class="pills">
         ${visibleKinds(k).map(x=>pill(k.name,x.kind,t('pill_'+x.kind),k.places[x.kind],x.root)).join("")}
@@ -1125,47 +1253,45 @@ function skillCards(){
 }
 function pageSkills(){
   const chips=[["all",t('chip_all')],["own",t('chip_own')],["ext",t('chip_ext')]];
+  const sortOpts=["name","refs","uses","created","updated"];
   return `
   <div class="pagehead"><h1>${t('h_skills')}</h1>
     <span class="acts">
-      <button class="ghost" title="${t('btn_open_lib')}" onclick="post('/api/open',{})">${t('btn_open_lib')}</button>
-      <span class="splitbtn">
-        <button title="${esc(scanRangeTitle())}" onclick="scanLocal('all')">${t('btn_scan')}</button>
-        <details class="dropdown"><summary title="${t('dd_more')}">▾</summary>
-          <div class="dropdown-menu">
-            <button onclick="this.closest('details').open=false;scanLocal('global')">
-              ${t('dd_scan_global')}<span class="dd-sub">${esc(globalSkillDirs().join(LANG==='en'?', ':'、'))}</span></button>
-            <button onclick="this.closest('details').open=false;scanLocal('project')">
-              ${t('dd_scan_project')}<span class="dd-sub">${esc(projRangeHint())}</span></button>
-          </div>
-        </details>
-      </span>
-      <button title="${esc(t('t_import_hint'))}" onclick="importDialog()">${t('btn_import')}</button>
-      <button onclick="show('sources')">${t('btn_add_online')}</button>
-      <button onclick="runLint()">${t('btn_lint')}</button>
-      <button class="primary" onclick="newSkill()">${t('btn_new_skill')}</button></span>
+      <button class="icon refreshbtn" title="${esc(t('t_refresh_hint'))}" aria-label="${t('btn_refresh')}" onclick="refreshSkills(this)">${I.refresh}</button>
+      <button title="${t('btn_lint')}" onclick="runLint()">${I.lint}${t('btn_lint')}</button>
+      <details class="dropdown"><summary class="btn" title="${t('dd_add_hint')}">${t('dd_add')}${I.chev}</summary>
+        <div class="dropdown-menu">
+          <button onclick="this.closest('details').open=false;scanLocal('all')">${t('btn_scan')}<span class="dd-sub">${esc(scanRangeTitle().split("\n")[0])}</span></button>
+          <button onclick="this.closest('details').open=false;scanLocal('global')">${t('dd_scan_global')}<span class="dd-sub">${esc(globalSkillDirs().join(LANG==='en'?', ':'、'))}</span></button>
+          <button onclick="this.closest('details').open=false;scanLocal('project')">${t('dd_scan_project')}<span class="dd-sub">${esc(projRangeHint())}</span></button>
+          <hr>
+          <button onclick="this.closest('details').open=false;importDialog()">${t('btn_import')}<span class="dd-sub">${esc(t('t_import_hint'))}</span></button>
+          <button onclick="this.closest('details').open=false;show('sources')">${t('btn_add_online')}<span class="dd-sub">${t('dd_sources_sub')}</span></button>
+          <hr>
+          <button onclick="this.closest('details').open=false;post('/api/open',{})">${t('btn_open_lib')}</button>
+        </div>
+      </details>
+      <button class="primary" onclick="newSkill()">${I.plus}${t('btn_new_skill')}</button></span>
     <span class="sub">${t('sub_skills')}</span>
   </div>
   ${onboard()}
   ${warningsHtml()}
-  <div class="row" style="margin-top:12px">
-    <input type="text" id="search" placeholder="${t('ph_search')}" style="width:260px"
-      value="${esc(window._kw||"")}" oninput="window._kw=this.value;$('#sklist').innerHTML=skillCards()">
-    <span class="chips" style="margin:0">${chips.map(([id,l])=>
-      `<span class="chip ${FILTER===id?'active':''}" onclick="FILTER='${id}';render()">${l}</span>`).join("")}</span>
-    <button class="ghost refreshbtn" style="margin-left:auto" title="${esc(t('t_refresh_hint'))}" aria-label="${t('btn_refresh')}" onclick="refreshSkills(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
-    <label class="hint" style="display:flex;align-items:center;gap:4px">${t('sort_label')}
-      <select onchange="setSkillSort(this.value)">
-        <option value="name" ${SKILL_SORT==='name'?'selected':''}>${t('sort_name')}</option>
-        <option value="refs" ${SKILL_SORT==='refs'?'selected':''}>${t('sort_refs')}</option>
-        <option value="uses" ${SKILL_SORT==='uses'?'selected':''}>${t('sort_uses')}</option>
-        <option value="created" ${SKILL_SORT==='created'?'selected':''}>${t('sort_created')}</option>
-        <option value="updated" ${SKILL_SORT==='updated'?'selected':''}>${t('sort_updated')}</option>
-      </select>
-      <button class="ghost sortdir" title="${t('sort_dir_'+SKILL_DIR)}" onclick="toggleSkillDir()">${SKILL_DIR==='asc'?'↑':'↓'}</button>
-    </label>
+  <div class="toolbar">
+    <span class="search">${I.search}<input type="text" id="search" placeholder="${t('ph_search')}"
+      value="${esc(window._kw||"")}" oninput="window._kw=this.value;$('#sklist').innerHTML=VIEW==='matrix'?skillMatrix():skillCards()"></span>
+    <span class="segmented">${chips.map(([id,l])=>
+      `<button class="${FILTER===id?'active':''}" onclick="FILTER='${id}';render()">${l}</button>`).join("")}</span>
+    <span class="right">
+      <span>${t('sort_label')}</span>
+      <select onchange="setSkillSort(this.value)">${sortOpts.map(v=>`<option value="${v}" ${SKILL_SORT===v?'selected':''}>${t('sort_'+v)}</option>`).join("")}</select>
+      <button class="icon" title="${t('sort_dir_'+SKILL_DIR)}" onclick="toggleSkillDir()">${SKILL_DIR==='asc'?'↑':'↓'}</button>
+      <span class="segmented">
+        <button class="ic ${VIEW==='cards'?'active':''}" title="${t('view_cards')}" onclick="setView('cards')">${I.grid}</button>
+        <button class="ic ${VIEW==='matrix'?'active':''}" title="${t('view_matrix')}" onclick="setView('matrix')">${I.list}</button>
+      </span>
+    </span>
   </div>
-  <div id="sklist" class="skgrid">${skillCards()}</div>`;
+  <div id="sklist" class="${VIEW==='matrix'?'':'skgrid'}">${VIEW==='matrix'?skillMatrix():skillCards()}</div>`;
 }
 
 /* ---------- 组合页 ---------- */
@@ -1194,8 +1320,8 @@ async function delSet(n){
 }
 function onboard(){
   if(localStorage.getItem("onboarded4"))return "";
-  return `<div class="banner"><b>${t('ob_title')}</b>
-  ${t('ob_1')}<br>${t('ob_2')}<br>${t('ob_3')}
+  return `<div class="banner"><div><b>${t('ob_title')}</b>
+  ${t('ob_1')}<br>${t('ob_2')}<br>${t('ob_3')}</div>
   <a href="#" onclick="localStorage.setItem('onboarded4','1');render();return false">${t('ob_gotit')}</a></div>`;
 }
 
@@ -1211,7 +1337,7 @@ function useCard(icon,label,path,target,get){
 function projCards(){
   const q=(window._pq||"").toLowerCase();
   const pts=S.proj_targets.filter(t=>t.path.toLowerCase().includes(q));
-  return pts.map(t=>useCard("📁",projLabel(t.target),t.path+"/."+t.kind+"/skills",
+  return pts.map(t=>useCard(I.folder,projLabel(t.target),t.path+"/."+t.kind+"/skills",
     t.target,k=>k.places.projects[t.target])).join("")
     ||`<div class="empty" style="grid-column:1/-1">${q?t('empty_proj_match'):t('empty_proj_new')}</div>`;
 }
@@ -1220,17 +1346,17 @@ function pageUsage(){
   <div class="pagehead"><h1>${t('h_usage')}</h1>
     <span class="acts"><button onclick="post('/api/targets/clean',{})">${t('btn_clean')}</button></span>
     <span class="sub">${t('sub_usage')}</span></div>
-  <h2 style="font-size:12px;color:var(--muted);margin:16px 0 0">${t('h_global')}</h2>
+  <h2 class="sect">${t('h_global')}</h2>
   <div class="usegrid">
     ${visibleKinds().map(x=>useCard(x.icon,t('cc_'+x.kind),x.root,x.kind,k=>k.places[x.kind])).join("")}
   </div>
   <div class="row" style="margin:20px 0 0">
-    <h2 style="font-size:12px;color:var(--muted);margin:0">${t('h_projects')} <span class="hint" style="font-weight:400">${S.proj_targets.length} ${t('n_places')}</span></h2>
+    <h2 class="sect" style="margin:0">${t('h_projects')} <span class="hint" style="font-weight:400;text-transform:none">${S.proj_targets.length} ${t('n_places')}</span></h2>
     ${S.proj_targets.length>4?`<input type="text" id="projq" placeholder="${t('ph_search_proj')}" style="width:180px;margin-left:auto"
       value="${esc(window._pq||"")}" oninput="window._pq=this.value;$('#projgrid').innerHTML=projCards()">`:""}
   </div>
   <div class="usegrid" id="projgrid">${projCards()}</div>
-  ${S.stale_targets.length?`<div class="warnbox">${t('stale_proj')}${S.stale_targets.map(esc).join("、")}</div>`:""}`;
+  ${S.stale_targets.length?`<div class="warnbox">${I.warn}<span>${t('stale_proj')}${S.stale_targets.map(esc).join("、")}</span></div>`:""}`;
 }
 
 /* ---------- 用量分析页 ---------- */
@@ -1265,7 +1391,7 @@ function skillUsageBadge(k){
   if(!USAGE)return "";
   const u=USAGE[k.name],total=(u&&u.total)||0;
   if(!total)return "";
-  return `<span class="usage-badge hot">🔥 ${total}${usageHovercard(u.by_agent,"total",total)}</span>`;
+  return `<span class="usage-badge">${I.bolt}${total}${usageHovercard(u.by_agent,"total",total)}</span>`;
 }
 function setRange(v){RANGE=v;localStorage.setItem("ins_range",v);render()}
 function toggleSortRefs(){SORT_REFS=!SORT_REFS;render()}
@@ -1491,10 +1617,10 @@ function pageSettings(){
     <div class="hint" style="line-height:1.9;margin-top:4px">${t('sync_intro')}</div>
     ${!S.sync_remote||window._rebind?`
     <div class="hint" style="margin-top:12px"><b>${t('sync_bind_label')}</b></div>
-    <div class="row" style="margin-top:4px">
+    <div class="row" style="margin-top:6px">
       <input type="text" id="syncUrl" placeholder="${t('sync_url_ph')}" style="flex:1;min-width:260px" value="${esc(S.sync_remote||"")}">
       <button class="primary" onclick="bindSync()">${t('btn_sync_bind')}</button></div>`:`
-    <div class="row" style="margin-top:12px;align-items:center">
+    <div class="row" style="margin-top:14px;align-items:center">
       <span class="hint">${t('sync_bound')}<span class="mono"> ${esc(S.sync_remote)}</span></span>
       <button class="primary" onclick="syncNow(this)">${t('btn_sync_now')}</button>
       <button class="ghost" onclick="window._rebind=true;render()">${t('btn_rebind')}</button></div>
@@ -1503,8 +1629,8 @@ function pageSettings(){
       <pre class="mono" id="cloneCmds" style="margin:8px 0;white-space:pre-wrap;word-break:break-all;font-size:12px">git clone ${esc(S.sync_remote)} skills-hub</pre>
       <button class="ghost" style="font-size:12px" onclick="copyText('#cloneCmds',this)">${t('btn_copy')}</button></div>`}
     ${S.has_profile_file?`
-    <div class="hint" style="margin-top:12px;line-height:1.9">${t('sync_restore_label')}</div>
-    <div class="row" style="margin-top:4px"><button onclick="post('/api/profile-restore',{})">${t('btn_profile_restore')}</button></div>`:""}
+    <div class="hint" style="margin-top:14px;line-height:1.9">${t('sync_restore_label')}</div>
+    <div class="row" style="margin-top:6px"><button onclick="post('/api/profile-restore',{})">${t('btn_profile_restore')}</button></div>`:""}
   </div>
   <div class="card">
     <h2>${t('h_boundary')}</h2>
@@ -1537,22 +1663,49 @@ async function checkAppUpdate(){
     <div class="row" style="margin-top:8px"><button class="primary" onclick="applyAppUpdate()">${t('btn_upd_apply')}</button></div></div>`;
 }
 async function applyAppUpdate(){
-  const j=await post("/api/update-apply",{});
+  const j=await api("/api/update-apply",{});
   const el=$("#updResult");
-  if(j.ok&&el)el.innerHTML="";
+  if(!j.ok){toast(j.out||"error");return}
+  if(!j.restarting){toast(j.out||"");if(el)el.innerHTML="";await load();return}
+  if(el)el.innerHTML=`<div class="pendbox restart-note"><span class="spin"></span>${t('upd_restarting')}</div>`;
+  // 服务正在原地重启:等它重新应答后整页刷新,拿到新代码
+  await new Promise(r=>setTimeout(r,1500));
+  for(let i=0;i<40;i++){
+    try{const r=await fetch("/api/state",{cache:"no-store"});if(r.ok){location.reload();return}}catch(e){}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  if(el)el.innerHTML=`<div class="warnbox">${I.warn}<span>${t('upd_restart_fail')}</span></div>`;
+}
+/* ---------- 备份·多机同步 ---------- */
+async function bindSync(){
+  const u=$("#syncUrl").value.trim();if(!u)return;
+  window._rebind=false;
+  await post("/api/sync-bind",{url:u});
+}
+async function syncNow(btn){
+  if(btn){btn.disabled=true}
+  try{await post("/api/sync-now",{})}finally{if(btn)btn.disabled=false}
+}
+async function copyText(sel,btn){
+  const txt=$(sel).textContent;
+  try{await navigator.clipboard.writeText(txt)}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  if(btn){const o=btn.textContent;btn.textContent=t('copied');setTimeout(()=>btn.textContent=o,1500)}
+  else toast(t('copied'));
 }
 /* ---------- 渲染入口 ---------- */
 function render(){
   if(!S)return;
   renderNav();
+  $("#page").classList.toggle("wide",TAB==="skills"&&VIEW==="matrix");
   $("#page").innerHTML={skills:pageSkills,sets:pageSets,usage:pageUsage,insights:pageInsights,
                         sources:pageSources,settings:pageSettings}[TAB]();
   // 语言切换按钮:注入到每个页面顶部 pagehead 右侧
   let acts=document.querySelector(".pagehead .acts");
   if(!acts){const ph=document.querySelector(".pagehead");if(ph){acts=document.createElement("span");acts.className="acts";ph.appendChild(acts)}}
   if(acts&&!acts.querySelector(".lang-toggle")){
-    const b=document.createElement("button");b.className="ghost lang-toggle";
-    b.style.cssText="font-size:12px;padding:4px 12px;font-weight:500";
+    const b=document.createElement("button");b.className="ghost sm lang-toggle";
+    b.style.cssText="font-weight:600";
     b.textContent=t('lang_switch');b.onclick=toggleLang;
     acts.appendChild(b);
   }
@@ -1632,7 +1785,7 @@ async function impProbe(){
 /* 项目里放哪个目录族:项目下的 .<kind> 目录多半还不存在(选了才建),所以这里列全部族,
    不像全局那样按目录是否存在过滤 */
 function kindRadios(){
-  return `<div class="row" style="margin-top:8px;flex-wrap:wrap">${
+  return `<div class="row" style="margin-top:10px;flex-wrap:wrap">${
     (S.kinds||[]).map((x,i)=>`<label class="hint"><input type="radio" name="pkind" value="${x.kind}"${
       i===0?" checked":""}> ${t('radio_'+x.kind)}</label>`).join("")}</div>`;
 }
@@ -1690,8 +1843,8 @@ async function removeSource(n){
     if(el) el.innerHTML=`<div class="warnbox" style="margin-top:8px">
       ${tf('m_remove_blocked',{COUNT:refs.length})}
       ${refs.map(k=>`<div class="row" style="margin:4px 0"><b>${esc(k.imported_as)}</b>
-        <button class="ghost" style="font-size:12px;padding:1px 8px" onclick="post('/api/source/fork',{name:'${esc(k.imported_as)}'}).then(()=>removeSource('${esc(n)}'))">${t('m_remove_fork')}</button>
-        <span class="hint" style="font-size:12px">${t('m_remove_fork_hint')}</span></div>`).join("")}
+        <button class="ghost" style="font-size:11px;padding:1px 8px" onclick="post('/api/source/fork',{name:'${esc(k.imported_as)}'}).then(()=>removeSource('${esc(n)}'))">${t('m_remove_fork')}</button>
+        <span class="hint" style="font-size:11px">${t('m_remove_fork_hint')}</span></div>`).join("")}
       <div class="hint" style="margin-top:4px">${t('m_remove_hint')}</div></div>`;
     toast(t('m_remove_toast'));
     return;
@@ -1810,6 +1963,7 @@ document.addEventListener("click",e=>{
 
 load();
 loadUsage();
+
 </script>
 <script id="demo-ui">
 (function(){

@@ -466,9 +466,27 @@ def op_update_apply(b):
             "上游改动与你本地的提交有冲突,已安全回退,没有改动任何东西。请在终端手动合并:git merge origin/" + branch,
             "Upstream changes conflict with your local commits; safely rolled back, nothing was touched. Merge manually in a terminal: git merge origin/" + branch)}
     _APP_VERSION_CACHE = None
+    if _SERVING:
+        # 原地重启:同一个 PID 上 execv 自己,launchd / 计划任务都不会察觉;先让这个响应发出去
+        threading.Timer(0.8, restart_self).start()
+        return {"ok": True, "restarting": True, "out": L(b,
+            f"已更新 {behind} 个提交,管理台正在重启…", f"Applied {behind} commit(s); restarting the manager…")}
     return {"ok": True, "out": L(b,
         f"已更新 {behind} 个提交。重启管理台后生效:macOS 执行 launchctl kickstart -k gui/$UID/com.skills-hub.webui;其他平台重新运行 webui.py。",
         f"Applied {behind} commit(s). Restart the manager to take effect: on macOS run launchctl kickstart -k gui/$UID/com.skills-hub.webui; elsewhere rerun webui.py.")}
+
+
+_SERVING = False   # 只有真正在 serve() 里跑着的进程才允许自我重启,测试/脚本里调用 op_update_apply 不会
+
+
+def restart_self():
+    """用同一套解释器和参数把自己换掉。PID 不变,所以 launchd(KeepAlive)和 Windows 计划任务
+    都当它还是原来那个进程;端口在 exec 时随进程句柄一起释放,新进程重新绑定。"""
+    try:
+        sys.stdout.flush(); sys.stderr.flush()
+    except Exception:
+        pass
+    os.execv(sys.executable, [sys.executable, *sys.argv])
 
 
 # ---------- 备份 · 多机同步:直接同步 hub 仓库本身 ----------
@@ -1802,6 +1820,8 @@ def serve(port=PORT, open_browser=True):
             webbrowser.open(f"http://127.0.0.1:{port}")
         return None
     SERVER_PORT = port
+    global _SERVING
+    _SERVING = True
     print(f"skills-hub 管理台: http://127.0.0.1:{port}")
     if open_browser:
         threading.Timer(0.6, webbrowser.open, args=[f"http://127.0.0.1:{port}"]).start()

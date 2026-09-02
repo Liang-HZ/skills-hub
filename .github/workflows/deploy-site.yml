@@ -7,7 +7,8 @@
 #
 # site/index.html 是**编译产物**:由 tools/build_demo.py 从 webui.py 的真实界面生成。
 # 所以这里每次都现场重建再部署 —— 仓库里那份只是最近一次构建的留档,
-# 真相永远是 webui.py。同理,webui.py 一改,这个 workflow 也要重跑,故列进 paths。
+# 真相永远是 webui.py + web/(页面本体拆在 web/ 下,构建时拼进来)。同理,那两处一改,
+# 这个 workflow 也要重跑,故都列进 paths。
 
 name: 部署落地页到 Cloudflare Pages
 
@@ -17,6 +18,7 @@ on:
     paths:
       - "site/**"
       - "webui.py"
+      - "web/**"
       - "tools/build_demo.py"
       - "tools/demo-data.json"
       - ".github/workflows/deploy-site.yml"

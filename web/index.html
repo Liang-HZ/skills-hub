@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技能库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231f7a5c'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle' fill='%23fff'%3E✦%3C/text%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style></head><body>
+
+<aside class="side">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5L9 15M15 9l2.5-2.5"/></svg></div><div><b data-i18n="app_name">技能库</b><span class="sub" data-i18n="app_sub">一处管理 · 处处可用</span></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sidefoot" id="sidefoot"></div>
+</aside>
+
+<div class="main"><div class="page" id="page"></div></div>
+
+<dialog id="editor">
+  <h2 id="edTitle"></h2>
+  <textarea id="edBody" style="height:56vh" spellcheck="false"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <span class="hint" id="edHint" style="margin-right:auto"></span>
+    <button class="ghost" id="edOpen" data-i18n-title="t_open_dir" data-i18n="ed_open_skill" onclick="post('/api/open',{name:ED.name})">打开目录</button>
+    <button data-i18n="ed_cancel" onclick="editor.close()">取消</button>
+    <button class="primary" id="edSave" data-i18n="ed_save" onclick="saveEditor()">保存</button>
+  </div>
+</dialog>
+
+<dialog id="ask">
+  <h2 id="askTitle"></h2>
+  <div class="hint" id="askHint" style="margin-bottom:10px"></div>
+  <div id="askBody"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
+    <button data-i18n="ask_cancel" onclick="ask.close()">取消</button>
+    <button class="primary" id="askOk" data-i18n="ask_ok">确定</button>
+  </div>
+</dialog>
+
+<dialog id="diff">
+  <h2 id="diffTitle" data-i18n="diff_title">差异</h2>
+  <div class="hint" id="diffHint" style="margin-bottom:8px" data-i18n="diff_hint">左 library/=库(真源),右=该放置点副本。绿行=库里有的, 红行=副本独有的改动。</div>
+  <pre id="diffBody" class="diff-pre"></pre>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <button data-i18n="diff_close" onclick="diff.close()">关闭</button>
+    <button class="primary" id="diffRelink" data-i18n="diff_relink">收回为软链接</button>
+  </div>
+</dialog>
+
+<dialog id="setEditor">
+  <h2 id="seTitle" data-i18n="nav_sets">组合</h2>
+  <div class="row" style="gap:8px;margin-bottom:4px">
+    <label class="hint" style="white-space:nowrap" data-i18n="se_name_label">组合名</label>
+    <input type="text" id="setName" style="flex:1" data-i18n-ph="se_ph" placeholder="my-set(小写字母、数字、连字符)">
+  </div>
+  <div class="hint" style="margin-bottom:8px" data-i18n="se_hint">勾选要放进这组的技能;悬浮卡片可看完整说明。</div>
+  <div class="skgrid" id="seCards" style="max-height:52vh;overflow-y:auto;align-content:start"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <button data-i18n="se_cancel" onclick="setEditor.close()">取消</button>
+    <button class="primary" data-i18n="se_save" onclick="saveSetEditor()">保存</button>
+  </div>
+</dialog>
+
+<dialog id="srcCheck">
+  <h2 id="srcChkTitle" data-i18n="t_check_update">检查更新</h2>
+  <div id="srcChkBody" style="min-height:60px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <button data-i18n="sc_close" onclick="srcCheck.close()">关闭</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/*__I18N__*/
+/*__JS__*/
+</script></body></html>

@@ -40,7 +40,7 @@ The UI needs three sentences to understand:
 
 | Tab | What you do there |
 |-----|-------------------|
-| Skills | Create, edit, import, adopt stray skills found on your machine (native directory picker or type a path); toggle where each one is enabled; run an integrity check (missing frontmatter, dead links, unrecorded local edits — structural facts only) |
+| Skills | Create, edit, import, adopt stray skills found on your machine (native directory picker or type a path); toggle where each one is enabled, as cards (with descriptions) or as a matrix (one row per skill, one column per place) for checking everything at a glance; run an integrity check (missing frontmatter, dead links, unrecorded local edits — structural facts only) |
 | Sets | Group skills you always use together; enable/disable a whole set in one click |
 | Usage | See what's enabled where (global roots and every project), clean up dead projects |
 | Insights | Rank skills by references and by how often they were actually triggered, over today / 7d / 30d / all time; health suggestions call out zombie skills, promote-to-global candidates, and your context tax |
@@ -101,6 +101,7 @@ sets/                  skill groups, one name per line
 vendor/                isolated clones of third-party repos (never live)
 targets.txt            registry of project dirs that use skills
 attic/trash/           where "deleted" skills actually go
+web/                   the page itself (index.html shell + app.css + app.js + i18n.js), assembled into one document at startup; set SKILLS_HUB_DEV=1 to reassemble per request while editing
 usage_log.py           trigger-count scanner (reads agent session logs, aggregates into .state/)
 .state/                local derived data (usage stats cache) — gitignored, rebuildable
 site/                  the browser demo published at skills.liangai.org (built, not hand-written)

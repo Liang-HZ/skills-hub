@@ -207,6 +207,24 @@ def open_in_file_manager(p: Path):
 
 # ---------- 链接与放置(原 skillctl 的核心操作,纯 Python 跨平台实现) ----------
 
+def kind_aliases() -> dict:
+    """哪些全局目录族的根(~/.<kind>/skills)其实指向了别处。
+
+    两种情形都算:①根被软链接到 ~/.<kind>/ 之外(别的工具把它接管了);②两族解析到同一个真实目录。
+    2026-09-02 实例:Mirasim 把 ~/.claude/skills 和 ~/.agents/skills 都改成指向 ~/.mirasim/skills 的
+    软链接,于是页面上拨 Claude 的开关 Agents 也跟着亮、反之亦然——链接其实落进了同一个目录。
+    返回 {kind: {"resolved": 真实路径, "same_as": [与之同目录的其他族]}};正常机器上是空 dict。"""
+    real = {k: os.path.realpath(ROOTS[k]) for k in KINDS if ROOTS[k].is_dir()}
+    out = {}
+    for k, r in real.items():
+        same = sorted(o for o, r2 in real.items() if o != k and r2 == r)
+        home = os.path.realpath(ROOTS[k].parent)
+        outside = not r.startswith(home + os.sep)
+        if same or outside:
+            out[k] = {"resolved": r, "same_as": same}
+    return out
+
+
 def resolve_place(target: str) -> Path:
     if target in KINDS:
         return ROOTS[target]
@@ -877,6 +895,10 @@ def api_state():
             warnings.append({"kind": "unmanaged", "target": target, "names": unmanaged})
     for t in stale:
         warnings.append({"kind": "stale", "target": t, "names": []})
+    aliases = kind_aliases()
+    for k, a in aliases.items():
+        # 根目录被别的工具接管/两族同目录:开关会互相串,先告警,op_toggle 也拒绝在这一族上操作
+        warnings.append({"kind": "aliased", "target": k, "names": a["same_as"], "path": a["resolved"]})
     sets_raw = {f.stem: f.read_text() for f in sorted(SETS.glob("*.txt"))}
     sets = {k: [l.strip() for l in v.splitlines() if l.strip() and not l.strip().startswith("#")]
             for k, v in sets_raw.items()}
@@ -887,6 +909,7 @@ def api_state():
             # 目录族清单交给前端渲染:哪些一直显示、哪些等本机真有那个目录才显示,前端按 kind_roots 判断
             "kinds": [{"kind": k, **KIND_META[k], "root": f"~/.{k}/skills"} for k in KINDS],
             "kind_roots": {k: ROOTS[k].is_dir() for k in KINDS},
+            "kind_aliases": aliases,
             "stale_targets": stale, "warnings": warnings, "divergences": divergences,
             "sets": sets, "sets_raw": sets_raw, "sources": vendor_sources(),
             "clean_empty_dirs": ui_conf().get("clean_empty_dirs", True),
@@ -899,6 +922,17 @@ def api_state():
 
 def op_toggle(b):
     lang = b.get("_lang", "zh")
+    alias = kind_aliases().get(b["target"])
+    if alias:
+        # 这一族的根被软链接到了别处(或与另一族同目录):在这里放链接会同时出现在另一处,
+        # 用户看到的就是「拨 Claude 会连带 Agents 亮」。先修目录再操作,不替他猜哪一边才是对的。
+        return {"ok": False, "out": L(b,
+            f"~/.{b['target']}/skills 是指向 {alias['resolved']} 的软链接"
+            + (f",与 {'/'.join(alias['same_as'])} 同目录" if alias["same_as"] else "")
+            + ",拨开关会串到别处。先把它恢复成真实目录再操作(技能页顶部有说明)",
+            f"~/.{b['target']}/skills is a symlink to {alias['resolved']}"
+            + (f", shared with {'/'.join(alias['same_as'])}" if alias["same_as"] else "")
+            + " — toggles would leak elsewhere. Restore it as a real directory first (see the notice on the Skills tab)")}
     if b["on"]:
         r = links_enable(b["target"], [b["skill"]], lang)
     else:

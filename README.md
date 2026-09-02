@@ -88,6 +88,8 @@ Skills Hub is a manager, not a security scanner:
 - It does **not** auto-download anything — sources, updates, dependencies, models. Every network action is behind an explicit button labeled as such.
 - It shows you diffs and provenance so *you* can decide. **Read third-party skills before enabling them.**
 
+When a global skills directory (`~/.claude/skills` and friends) has been replaced by a symlink pointing elsewhere, or two directory families resolve to the same real directory, the Skills tab warns and **pauses that family's toggles** — otherwise flipping one place lights up another, and the manager has no way to tell which side you meant. Restore it as a real directory and refresh.
+
 Write APIs are protected server-side (loopback host + same-origin + JSON content-type + per-session CSRF token), so a malicious web page can't drive your manager.
 
 ## Data layout

@@ -101,3 +101,71 @@ class KindsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KindAliasTests(unittest.TestCase):
+    """目录族的根被软链接到别处(2026-09-02 Mirasim 把 ~/.claude/skills 和 ~/.agents/skills 都指向
+    ~/.mirasim/skills)时:要报出来,且不能在那一族上放链接——否则拨 Claude 会连带 Agents 一起亮。"""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp(dir=TMP))
+        self._old_roots = dict(webui.ROOTS)
+        for k in webui.KINDS:
+            webui.ROOTS[k] = self.home / f".{k}/skills"
+        self._made = []
+
+    def tearDown(self):
+        webui.ROOTS.update(self._old_roots)
+        for name in self._made:
+            shutil.rmtree(webui.LIB / name, ignore_errors=True)
+            webui.set_origin(name, None)
+
+    def make_skill(self, name):
+        d = webui.LIB / name
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "SKILL.md").write_text(f"---\nname: {name}\ndescription: 测试\n---\n正文\n")
+        self._made.append(name)
+
+    def test_real_dirs_have_no_alias(self):
+        for k in ("claude", "codex"):
+            webui.ROOTS[k].mkdir(parents=True)
+        self.assertEqual(webui.kind_aliases(), {})
+
+    def test_two_kinds_symlinked_to_one_dir_are_reported_and_toggle_refused(self):
+        shared = self.home / ".other/skills"
+        shared.mkdir(parents=True)
+        for k in ("claude", "agents"):
+            webui.ROOTS[k].parent.mkdir(parents=True)
+            os.symlink(shared, webui.ROOTS[k])
+        webui.ROOTS["codex"].mkdir(parents=True)
+        aliases = webui.kind_aliases()
+        self.assertEqual(sorted(aliases), ["agents", "claude"])
+        self.assertEqual(aliases["claude"]["same_as"], ["agents"])
+        self.assertEqual(aliases["claude"]["resolved"], os.path.realpath(shared))
+        self.make_skill("alias-skill")
+        r = webui.op_toggle({"target": "claude", "skill": "alias-skill", "on": True})
+        self.assertFalse(r["ok"], r)
+        self.assertFalse((shared / "alias-skill").exists(), "拒绝之后不能真的放了链接")
+        # 没被接管的族照常能用
+        r = webui.op_toggle({"target": "codex", "skill": "alias-skill", "on": True})
+        self.assertTrue(r["ok"], r)
+        st = webui.api_state()
+        kinds = [w["target"] for w in st["warnings"] if w["kind"] == "aliased"]
+        self.assertEqual(sorted(kinds), ["agents", "claude"])
+        self.assertEqual(st["kind_aliases"]["agents"]["same_as"], ["claude"])
+
+    def test_single_kind_symlinked_outside_its_home_is_reported(self):
+        elsewhere = self.home / ".vendor-tool/skills"
+        elsewhere.mkdir(parents=True)
+        webui.ROOTS["claude"].parent.mkdir(parents=True)
+        os.symlink(elsewhere, webui.ROOTS["claude"])
+        aliases = webui.kind_aliases()
+        self.assertEqual(list(aliases), ["claude"])
+        self.assertEqual(aliases["claude"]["same_as"], [])
+
+    def test_symlink_inside_own_home_is_fine(self):
+        # ~/.claude/skills -> ~/.claude/skills-real 这种自家内部的重定向不算接管
+        real = self.home / ".claude/skills-real"
+        real.mkdir(parents=True)
+        os.symlink(real, webui.ROOTS["claude"])
+        self.assertEqual(webui.kind_aliases(), {})

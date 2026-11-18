@@ -11,10 +11,10 @@
 #   skillctl new <名字>                         # 在库里新建 skill 骨架
 #
 # <目标> 可以是:
-#   claude / codex / agents / zcode / workbuddy
-#            -> ~/.<族>/skills           (对应工具的全局目录)
+#   claude / codex / agents / zcode / workbuddy / workbuddy_ai / qoder / qoder_cn / antigravity
+#            -> 对应工具的全局技能目录(如 ~/.claude/skills、~/.workbuddy-ai/skills、~/.gemini/config/skills)
 #   任意路径          -> <路径>/.claude/skills  (项目级,默认放 .claude)
-#   任意路径::<族>    -> <路径>/.<族>/skills    (项目级,放指定目录族)
+#   任意路径::<族>    -> <路径>/<族的项目目录>  (项目级,放指定目录族)
 #
 # 例子:
 #   skillctl enable claude @claude-root
@@ -22,30 +22,68 @@
 #   skillctl enable codex dual-pilot && skillctl disable codex dual-pilot
 set -euo pipefail
 
-HUB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HUB="${SKILLS_HUB_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 LIB="$HUB/library"
 SETS="$HUB/sets"
 
 usage() { sed -n '2,22p' "${BASH_SOURCE[0]}"; }
 
 # 目录族清单,与 webui.py 的 KINDS 保持一致
-KINDS=(claude codex agents zcode workbuddy)
+KINDS=(claude codex agents zcode workbuddy workbuddy_ai qoder qoder_cn antigravity)
+
+norm_kind() {
+  case "$1" in
+    workbuddy-ai) echo "workbuddy_ai" ;;
+    qoder-cn)     echo "qoder_cn" ;;
+    *)            echo "$1" ;;
+  esac
+}
 
 is_kind() {
-  local k
-  for k in "${KINDS[@]}"; do [ "$1" = "$k" ] && return 0; done
+  local q k
+  q=$(norm_kind "$1")
+  for k in "${KINDS[@]}"; do [ "$q" = "$k" ] && return 0; done
   return 1
 }
 
+global_rel_of() {
+  local k
+  k=$(norm_kind "$1")
+  case "$k" in
+    workbuddy_ai) echo ".workbuddy-ai/skills" ;;
+    qoder_cn)     echo ".qoder-cn/skills" ;;
+    antigravity)  echo ".gemini/config/skills" ;;
+    *)            echo ".$k/skills" ;;
+  esac
+}
+
+proj_rel_of() {
+  local k
+  k=$(norm_kind "$1")
+  case "$k" in
+    workbuddy_ai) echo ".workbuddy-ai/skills" ;;
+    qoder_cn)     echo ".qoder-cn/skills" ;;
+    antigravity)  echo ".agent/skills" ;;
+    *)            echo ".$k/skills" ;;
+  esac
+}
+
 resolve_target() {
-  local kind
-  if is_kind "$1"; then echo "$HOME/.$1/skills"; return; fi
+  local kind base
+  if is_kind "$1"; then echo "$HOME/$(global_rel_of "$1")"; return; fi
   case "$1" in
-    *::*) kind="${1##*::}"
+    *::*) kind=$(norm_kind "${1##*::}")
           is_kind "$kind" || { echo "错误: 未知目录族 '$kind'(可用: ${KINDS[*]})" >&2; exit 1; }
-          echo "${1%::*}/.$kind/skills" ;;
+          base="${1%%::*}"
+          echo "${base%/}/$(proj_rel_of "$kind")" ;;
     *)    echo "${1%/}/.claude/skills" ;;
   esac
+}
+
+sync_git_exclude() {
+  is_kind "$1" && return 0
+  local p="${1%%::*}"
+  SKILLS_HUB_ROOT="$HUB" python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import webui; webui.sync_project_git_exclude(sys.argv[2])" "$HUB" "$p" 2>/dev/null || true
 }
 
 # 展开 @集合 并校验 skill 名,输出一行一个
@@ -109,7 +147,7 @@ register_target() {
   # 项目目录注册表:webui 的"使用情况"视图从这里知道有哪些项目在用技能
   is_kind "$1" && return 0
   local p="${1%%::*}"
-  local abs; abs=$(cd "$p" 2>/dev/null && pwd) || abs="$p"
+  local abs; abs=$(cd "$p" 2>/dev/null && pwd -P) || abs="${p%/}"
   grep -qxF "$abs" "$HUB/targets.txt" 2>/dev/null || echo "$abs" >> "$HUB/targets.txt"
 }
 
@@ -133,6 +171,7 @@ cmd_enable() {
       ln -s "$LIB/$s" "$dest/$s"; echo "已链接: $dest/$s -> \$HUB/library/$s"
     fi
   done
+  sync_git_exclude "$target"
 }
 
 cmd_disable() {
@@ -150,6 +189,7 @@ cmd_disable() {
         else echo "拒绝移除 $s: $dest/$s 有本地改动或非本库管理($state),确认丢弃请加 --force" >&2; fi ;;
     esac
   done
+  sync_git_exclude "$target"
 }
 
 cmd_status() {

@@ -32,7 +32,7 @@ class SyncTests(unittest.TestCase):
         webui.git(["init", "--bare", str(self.bare)])
         self._old_roots = dict(webui.ROOTS)
         for k in webui.KINDS:
-            webui.ROOTS[k] = self.work / f"home/.{k}/skills"
+            webui.ROOTS[k] = self.work / "home" / webui.kind_rel_root(k)
         self._made = []
         webui._APP_VERSION_CACHE = None
 

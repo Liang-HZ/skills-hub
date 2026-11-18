@@ -11,6 +11,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -31,6 +35,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "hub-link",
@@ -51,6 +59,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -71,6 +83,10 @@
      "agents": "absent",
      "zcode": "hub-link",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "hub-link",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "hub-link",
       "/Users/you/work/web-app::claude": "hub-link",
@@ -91,6 +107,10 @@
      "agents": "hub-link",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "hub-link",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "hub-link",
       "/Users/you/work/web-app::claude": "hub-link",
@@ -118,6 +138,10 @@
      "agents": "hub-link",
      "zcode": "absent",
      "workbuddy": "hub-link",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -138,6 +162,10 @@
      "agents": "hub-link",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -165,6 +193,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "hub-link",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "hub-link",
@@ -185,6 +217,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -205,6 +241,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -232,6 +272,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -252,6 +296,10 @@
      "agents": "absent",
      "zcode": "absent",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "absent",
       "/Users/you/work/web-app::claude": "absent",
@@ -272,6 +320,10 @@
      "agents": "absent",
      "zcode": "hub-link",
      "workbuddy": "absent",
+     "workbuddy_ai": "absent",
+     "qoder": "absent",
+     "qoder_cn": "absent",
+     "antigravity": "absent",
      "projects": {
       "/Users/you/work/payments-api::claude": "hub-link",
       "/Users/you/work/web-app::claude": "hub-link",
@@ -293,22 +345,26 @@
    {
     "path": "/Users/you/work/payments-api",
     "kind": "claude",
-    "target": "/Users/you/work/payments-api::claude"
+    "target": "/Users/you/work/payments-api::claude",
+    "rel": ".claude/skills"
    },
    {
     "path": "/Users/you/work/web-app",
     "kind": "claude",
-    "target": "/Users/you/work/web-app::claude"
+    "target": "/Users/you/work/web-app::claude",
+    "rel": ".claude/skills"
    },
    {
     "path": "/Users/you/work/data-pipeline",
     "kind": "claude",
-    "target": "/Users/you/work/data-pipeline::claude"
+    "target": "/Users/you/work/data-pipeline::claude",
+    "rel": ".claude/skills"
    },
    {
     "path": "/Users/you/work/mobile-client",
     "kind": "claude",
-    "target": "/Users/you/work/mobile-client::claude"
+    "target": "/Users/you/work/mobile-client::claude",
+    "rel": ".claude/skills"
    }
   ],
   "stale_targets": [],
@@ -353,31 +409,67 @@
     "kind": "claude",
     "icon": "C",
     "always": true,
-    "root": "~/.claude/skills"
+    "root": "~/.claude/skills",
+    "proj_rel": ".claude/skills"
    },
    {
     "kind": "codex",
     "icon": "X",
     "always": true,
-    "root": "~/.codex/skills"
+    "root": "~/.codex/skills",
+    "proj_rel": ".codex/skills"
    },
    {
     "kind": "agents",
     "icon": "A",
     "always": false,
-    "root": "~/.agents/skills"
+    "root": "~/.agents/skills",
+    "proj_rel": ".agents/skills"
    },
    {
     "kind": "zcode",
     "icon": "Z",
     "always": false,
-    "root": "~/.zcode/skills"
+    "root": "~/.zcode/skills",
+    "proj_rel": ".zcode/skills"
    },
    {
     "kind": "workbuddy",
     "icon": "W",
     "always": false,
-    "root": "~/.workbuddy/skills"
+    "root": "~/.workbuddy/skills",
+    "proj_rel": ".workbuddy/skills"
+   },
+   {
+    "kind": "workbuddy_ai",
+    "icon": "I",
+    "always": false,
+    "rel": ".workbuddy-ai/skills",
+    "proj_rel": ".workbuddy-ai/skills",
+    "root": "~/.workbuddy-ai/skills"
+   },
+   {
+    "kind": "qoder",
+    "icon": "Q",
+    "always": false,
+    "root": "~/.qoder/skills",
+    "proj_rel": ".qoder/skills"
+   },
+   {
+    "kind": "qoder_cn",
+    "icon": "N",
+    "always": false,
+    "rel": ".qoder-cn/skills",
+    "proj_rel": ".qoder-cn/skills",
+    "root": "~/.qoder-cn/skills"
+   },
+   {
+    "kind": "antigravity",
+    "icon": "G",
+    "always": false,
+    "rel": ".gemini/config/skills",
+    "proj_rel": ".agent/skills",
+    "root": "~/.gemini/config/skills"
    }
   ],
   "kind_roots": {
@@ -385,8 +477,13 @@
    "codex": true,
    "agents": true,
    "zcode": true,
-   "workbuddy": true
-  }
+   "workbuddy": true,
+   "workbuddy_ai": false,
+   "qoder": true,
+   "qoder_cn": false,
+   "antigravity": false
+  },
+  "kind_aliases": {}
  },
  "usage": {
   "api-docs": {
@@ -480,10 +577,10 @@
    }
   },
   "code-review": {
-   "total": 380,
-   "d7": 133,
-   "d30": 380,
-   "today": 21,
+   "total": 404,
+   "d7": 141,
+   "d30": 404,
+   "today": 23,
    "last_day": "2026-07-19",
    "projects": 8,
    "by_agent": {
@@ -510,14 +607,20 @@
      "d7": 11,
      "d30": 38,
      "today": 2
+    },
+    "qoder": {
+     "total": 24,
+     "d7": 8,
+     "d30": 24,
+     "today": 2
     }
    }
   },
   "commit-helper": {
-   "total": 156,
-   "d7": 54,
-   "d30": 156,
-   "today": 8,
+   "total": 176,
+   "d7": 61,
+   "d30": 176,
+   "today": 9,
    "last_day": "2026-07-19",
    "projects": 11,
    "by_agent": {
@@ -538,6 +641,18 @@
      "d7": 7,
      "d30": 16,
      "today": 1
+    },
+    "qoder": {
+     "total": 14,
+     "d7": 5,
+     "d30": 14,
+     "today": 1
+    },
+    "workbuddy_ai": {
+     "total": 6,
+     "d7": 2,
+     "d30": 6,
+     "today": 0
     }
    }
   },
@@ -660,10 +775,10 @@
    }
   },
   "test-writer": {
-   "total": 200,
-   "d7": 69,
-   "d30": 200,
-   "today": 11,
+   "total": 209,
+   "d7": 72,
+   "d30": 209,
+   "today": 12,
    "last_day": "2026-07-19",
    "projects": 5,
    "by_agent": {
@@ -690,6 +805,12 @@
      "d7": 4,
      "d30": 12,
      "today": 0
+    },
+    "workbuddy_ai": {
+     "total": 9,
+     "d7": 3,
+     "d30": 9,
+     "today": 1
     }
    }
   }

@@ -23,7 +23,7 @@ class UpstreamTests(unittest.TestCase):
         self.work = Path(tempfile.mkdtemp(dir=TMP))
         self._old_roots = dict(webui.ROOTS)
         for k in webui.KINDS:
-            webui.ROOTS[k] = self.work / f"home/.{k}/skills"
+            webui.ROOTS[k] = self.work / "home" / webui.kind_rel_root(k)
         self._made = []
 
     def tearDown(self):

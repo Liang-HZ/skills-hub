@@ -9,6 +9,8 @@
   --warn:#7a4e00;--warnbg:#fbf0d6;--bad:#b83232;--badbg:#fbe5e5;
   --info:#2a5fa8;--infobg:#e6eefb;
   --agent-alt:#8a3fa8;   /* 用量拆分里第五个 agent 的分类色:不复用 --bad,红点会被读成出错 */
+  --agent-wbai:#b85c28;
+  --agent-qoder:#2d7d8a;
   --shadow-pop:0 8px 24px rgba(28,27,24,.14);
   --r:10px;--rs:7px;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -22,6 +24,8 @@
   --warn:#e8b34c;--warnbg:#3a2c0f;--bad:#f27b7b;--badbg:#3d1a1a;
   --info:#7fb0ee;--infobg:#16273f;
   --agent-alt:#c78ade;
+  --agent-wbai:#ea9a68;
+  --agent-qoder:#63bcc9;
   --shadow-pop:0 8px 24px rgba(0,0,0,.5);
 }}
 *{box-sizing:border-box}

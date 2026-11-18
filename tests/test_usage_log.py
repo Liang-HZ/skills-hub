@@ -1,4 +1,4 @@
-# usage_log 回归测试:Skill 触发次数的增量扫描与聚合(Claude Code / Codex / OpenCode / zcode / WorkBuddy)
+# usage_log 回归测试:Skill 触发次数的增量扫描与聚合(Claude Code / Codex / OpenCode / zcode / WorkBuddy / WorkBuddy AI / Qoder)
 # 运行:  python3 -m unittest discover -s tests -v
 import http.client
 import json
@@ -23,10 +23,12 @@ import usage_log  # noqa: E402
 
 
 def setUpModule():
-    """本机真有 ~/.zcode、~/.workbuddy 时,扫描器默认会去读它们——测试一律指向不存在的
+    """本机真有 ~/.zcode、~/.workbuddy 等目录时,扫描器默认会去读它们——测试一律指向不存在的
     临时路径,各测试类再按需覆盖。少了这一步,真实机器上的调用会混进 fixture 的断言里。"""
     usage_log.DEFAULT_ZCODE_DB = TMP / "no-zcode.db"
     usage_log.DEFAULT_WORKBUDDY_PROJECTS_DIR = TMP / "no-workbuddy"
+    usage_log.DEFAULT_WORKBUDDY_AI_PROJECTS_DIR = TMP / "no-workbuddy-ai"
+    usage_log.DEFAULT_QODER_DIRS = [TMP / "no-qoder"]
 
 
 def workbuddy_line(skill, ts=None, cwd="/tmp/wb-proj", call_id=None, session_id="wb-s1", name="Skill"):
@@ -548,9 +550,17 @@ class CrossAgentAggregationTests(unittest.TestCase):
         (self.wb_dir / "proj").mkdir()
         (self.wb_dir / "proj" / "a.jsonl").write_text(
             workbuddy_line("shared-skill", call_id="c1") + "\n")
-        st = usage_log.stats()
-        self.assertEqual(st["shared-skill"]["total"], 5)
-        for agent in ("claude", "codex", "opencode", "zcode", "workbuddy"):
+        wb_ai_dir = self.work / "wb-ai"
+        (wb_ai_dir / "proj").mkdir(parents=True)
+        (wb_ai_dir / "proj" / "a.jsonl").write_text(
+            workbuddy_line("shared-skill", call_id="c1") + "\n")
+        qoder_dir = self.work / "qoder"
+        (qoder_dir / "s1").mkdir(parents=True)
+        (qoder_dir / "s1" / "a.jsonl").write_text(
+            skill_line("shared-skill", call_id="same-id") + "\n")
+        st = usage_log.stats(workbuddy_ai_dir=wb_ai_dir, qoder_dirs=[qoder_dir])
+        self.assertEqual(st["shared-skill"]["total"], 7)
+        for agent in ("claude", "codex", "opencode", "zcode", "workbuddy", "workbuddy_ai", "qoder"):
             self.assertEqual(st["shared-skill"]["by_agent"][agent]["total"], 1, agent)
 
 

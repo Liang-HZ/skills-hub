@@ -18,9 +18,9 @@ os.environ["SKILLS_HUB_ROOT"] = str(TMP / "hub")
 sys.path.insert(0, str(REPO))
 import webui  # noqa: E402  (必须在设好 SKILLS_HUB_ROOT 之后导入)
 
-# 把三类全局放置点也指进临时目录,测试绝不触碰真实家目录
+# 把各全局放置点也指进临时目录,测试绝不触碰真实家目录
 for k in webui.KINDS:
-    webui.ROOTS[k] = TMP / f"home/.{k}/skills"
+    webui.ROOTS[k] = TMP / "home" / webui.kind_rel_root(k)
 
 SRC = (REPO / "webui.py").read_text()
 

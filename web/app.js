@@ -137,6 +137,9 @@ function renderNav(){
    visibleKinds():本机装了的 + always 的 + 这个技能已经放进去的(传 k 时),空位置不占版面。 */
 function allKinds(){return (S.kinds||[]).map(x=>x.kind)}
 function isKind(target){return allKinds().includes(target)}
+function kindMeta(kind){return (S.kinds||[]).find(x=>x.kind===kind)}
+function kindRoot(kind){const m=kindMeta(kind);return (m&&m.root)||("~/."+kind+"/skills")}
+function projRel(kind){const m=kindMeta(kind);return (m&&m.proj_rel)||("."+kind+"/skills")}
 function visibleKinds(k){
   return (S.kinds||[]).filter(x=>x.always||(S.kind_roots&&S.kind_roots[x.kind])
     ||(k&&k.places[x.kind]&&k.places[x.kind]!=="absent"));
@@ -144,7 +147,7 @@ function visibleKinds(k){
 function placeLabel(target){       // 机器码(如 "claude" 或 "path::kind")-> 当前语言下的展示名
   if(isKind(target))return t('pill_'+target);
   const [p,kind]=target.split("::");
-  return tf('t_place_project',{PATH:esc(p),KIND:esc(kind)});
+  return tf('t_place_project',{PATH:esc(p),KIND:esc(projRel(kind).split("/")[0].replace(/^\./,""))});
 }
 function fewNames(names){          // 截断展示 + 语言相应的分隔符/后缀,如 "a、b、c 等" / "a, b, c and more"
   const shown=names.slice(0,3).map(esc).join(LANG==='en'?', ':'、');
@@ -157,7 +160,7 @@ function warningsHtml(){
     if(w.kind==="unmanaged")
       return tf('w_unmanaged_msg',{PLACE:placeLabel(w.target),COUNT:w.names.length,NAMES:fewNames(w.names),SCANBTN:t('btn_scan')});
     if(w.kind==="aliased")
-      return tf('w_aliased_msg',{PLACE:placeLabel(w.target),ROOT:esc("~/."+w.target+"/skills"),PATHR:esc(w.path),
+      return tf('w_aliased_msg',{PLACE:placeLabel(w.target),ROOT:esc(kindRoot(w.target)),PATHR:esc(w.path),
         SAME:w.names.length?tf('w_aliased_same',{NAMES:w.names.map(k=>placeLabel(k)).join(LANG==='en'?', ':'、')}):""});
     return tf('w_stale_msg',{PATH:esc(w.target),CLEANBTN:t('btn_clean')});   // kind==="stale"
   }).map(msg=>`<div class="warnbox">${I.warn}<span>${msg}</span></div>`).join("");
@@ -244,7 +247,7 @@ function skillMatrix(){
   const projs=S.proj_targets;
   const head=`<tr><th>${t('col_skill')}</th><th>${t('col_desc')}</th>
     ${kinds.map(x=>`<th class="c" title="${esc(x.root)}">${t('pill_'+x.kind)}</th>`).join("")}
-    ${projs.map(p=>`<th class="c" title="${esc(p.path)}/.${p.kind}/skills">${I.folder} ${esc(projLabel(p.target))}</th>`).join("")}
+    ${projs.map(p=>`<th class="c" title="${esc(p.path)}/${esc(projRel(p.kind))}">${I.folder} ${esc(projLabel(p.target))}</th>`).join("")}
     <th class="c" title="${t('sort_uses')}">${I.bolt}</th></tr>`;
   const rows=list.map(k=>`<tr>
     <td class="name"><span title="${k.name}">${k.name}</span>${skillActs(k)}</td>
@@ -257,7 +260,7 @@ function skillMatrix(){
 function skillCards(){
   return sortSkills(S.skills.filter(skillMatch)).map(k=>{
     const projPills=Object.entries(k.places.projects).filter(([t,st])=>st!=="absent")
-      .map(([t,st])=>pill(k.name,t,projLabel(t),st,t.replace("::","/.")+"/skills",true)).join("");
+      .map(([t,st])=>{const [pp,kk]=t.split("::");return pill(k.name,t,projLabel(t),st,pp+"/"+projRel(kk),true)}).join("");
     const isRef=k.origin&&k.origin.type==="ref";
     return `<div class="skcard">
       <div class="sk-head"><span class="sk-name" title="${k.name}">${k.name}</span>${originTag(k.origin)}${skillUsageBadge(k)}
@@ -280,7 +283,7 @@ function pageSkills(){
       <button title="${t('btn_lint')}" onclick="runLint()">${I.lint}${t('btn_lint')}</button>
       <details class="dropdown"><summary class="btn" title="${t('dd_add_hint')}">${t('dd_add')}${I.chev}</summary>
         <div class="dropdown-menu">
-          <button onclick="this.closest('details').open=false;scanLocal('all')">${t('btn_scan')}<span class="dd-sub">${esc(scanRangeTitle().split("\n")[0])}</span></button>
+          <button title="${esc(scanRangeTitle())}" onclick="this.closest('details').open=false;scanLocal('all')">${t('btn_scan')}<span class="dd-sub">${esc(scanRangeTitle().split("\n")[0])}</span></button>
           <button onclick="this.closest('details').open=false;scanLocal('global')">${t('dd_scan_global')}<span class="dd-sub">${esc(globalSkillDirs().join(LANG==='en'?', ':'、'))}</span></button>
           <button onclick="this.closest('details').open=false;scanLocal('project')">${t('dd_scan_project')}<span class="dd-sub">${esc(projRangeHint())}</span></button>
           <hr>
@@ -356,7 +359,7 @@ function useCard(icon,label,path,target,get){
 function projCards(){
   const q=(window._pq||"").toLowerCase();
   const pts=S.proj_targets.filter(t=>t.path.toLowerCase().includes(q));
-  return pts.map(t=>useCard(I.folder,projLabel(t.target),t.path+"/."+t.kind+"/skills",
+  return pts.map(t=>useCard(I.folder,projLabel(t.target),t.path+"/"+projRel(t.kind),
     t.target,k=>k.places.projects[t.target])).join("")
     ||`<div class="empty" style="grid-column:1/-1">${q?t('empty_proj_match'):t('empty_proj_new')}</div>`;
 }
@@ -395,8 +398,8 @@ function usageRows(){
   });
 }
 function metricFor(row){return {today:row.today,d7:row.d7,d30:row.d30,total:row.total}[RANGE]}
-const AGENT_COLOR={claude:"var(--accent)",codex:"var(--warn)",opencode:"var(--info)",zcode:"var(--ok)",workbuddy:"var(--agent-alt)"};
-const AGENT_ORDER=["claude","codex","opencode","zcode","workbuddy"];
+const AGENT_COLOR={claude:"var(--accent)",codex:"var(--warn)",opencode:"var(--info)",zcode:"var(--ok)",workbuddy:"var(--agent-alt)",workbuddy_ai:"var(--agent-wbai)",qoder:"var(--agent-qoder)"};
+const AGENT_ORDER=["claude","codex","opencode","zcode","workbuddy","workbuddy_ai","qoder"];
 function usageHovercard(byAgent,metricKey,total){
   if(!total)return "";
   const rows=AGENT_ORDER.map(a=>({a,n:(byAgent&&byAgent[a]&&byAgent[a][metricKey])||0})).filter(r=>r.n>0);
@@ -500,7 +503,7 @@ function adviceCard(rows){
   if(a.zombies.length)secs.push(`<div class="adv-sec">
     <h3>${t('adv_zombie')}<span class="hint">${t('adv_zombie_hint')}</span></h3>
     ${a.zombies.map(z=>item(z.r.name,z.label,"",
-      tf('adv_refs_sub',{G:z.r.refG,P:z.r.refP}))).join("")}</div>`);
+      tf('adv_refs_sub',{G:z.r.refG,MAX:visibleKinds().length,P:z.r.refP}))).join("")}</div>`);
   if(a.promotes.length)secs.push(`<div class="adv-sec">
     <h3>${t('adv_promote')}<span class="hint">${t('adv_promote_hint')}</span></h3>
     ${a.promotes.map(p=>item(p.r.name,tf('adv_promote_line',{PROJ:p.projects,CNT:p.r.d30}),
@@ -527,7 +530,7 @@ function leaderboardTable(rows){
     const badge=(i<3&&v>0)?`<span class="rank-badge ${i===0?"r1":"r2"}">${i+1}</span>`:`<span class="rank-badge" style="visibility:hidden">·</span>`;
     return `<tr class="${v===0?"muted-row":""}">
       <td><div class="lb-name">${badge}<b title="${esc(r.name)}">${esc(r.name)}</b></div></td>
-      <td class="num">${r.refG}/3</td>
+      <td class="num">${r.refG}/${visibleKinds().length}</td>
       <td class="num">${r.refP}</td>
       <td class="bar-cell"><div class="bar-row"><div class="bar-track"><div class="bar-fill" style="width:${v?pct:0}%"></div></div><span class="bar-num">${v}${usageHovercard(r.by_agent,RANGE,v)}</span></div></td>
       <td class="hint">${r.last_day||t("lb_never")}</td>
@@ -754,12 +757,18 @@ function checkRow(f,extra){
 }
 function checkedPaths(sel){return [...document.querySelectorAll(sel+' input:checked')].map(x=>x.dataset.p)}
 function globalSkillDirs(){return (S.kinds||[]).map(x=>x.root)}
-function kindBraceList(){return "{"+allKinds().join(",")+"}"}
+function projScanPattern(){
+  const rels=[...new Set((S.kinds||[]).map(x=>projRel(x.kind)))];
+  if(rels.length&&rels.every(r=>r.startsWith(".")&&r.endsWith("/skills")&&r.split("/").length===2))
+    return `.{${rels.map(r=>r.slice(1,-7)).join(",")}}/skills`;
+  return `{${rels.join(",")}}`;
+}
 function scanRangeTitle(){
   let lines=[t('t_scan_range'),...globalSkillDirs()];
   if(S.projects&&S.projects.length){
+    const pat=projScanPattern();
     lines.push(t('t_scan_range_proj'));
-    lines=lines.concat(S.projects.map(p=>`${p}/.${kindBraceList()}/skills`));
+    lines=lines.concat(S.projects.map(p=>`${p}/${pat}`));
   }
   return lines.join("\n");
 }
@@ -836,7 +845,7 @@ function applySet(name,on){
   `<div class="hint" style="margin-bottom:4px">${t('m_apply_sel')}</div>
    <select id="askSel" style="width:100%">
     ${visibleKinds().map(x=>`<option value="${x.kind}">${t('pill_'+x.kind)}</option>`).join("")}
-    ${S.proj_targets.map(t2=>`<option value="${esc(t2.target)}">${t('m_proj_label')}:${esc(t2.path)}(.${t2.kind})</option>`).join("")}</select>
+    ${S.proj_targets.map(t2=>`<option value="${esc(t2.target)}">${t('m_proj_label')}:${esc(t2.path)}(${esc(projRel(t2.kind).split("/")[0])})</option>`).join("")}</select>
    <div class="hint" style="margin:12px 0 4px">${t('m_apply_custom')}</div>
    <input type="text" id="askProj" list="projList2" style="width:100%" placeholder="${t('m_addproj_ph')}">
    <datalist id="projList2">${opts}</datalist>

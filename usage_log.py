@@ -1,6 +1,6 @@
 """技能触发次数统计 —— 从各 coding agent 的本地会话记录里数技能调用。
 
-支持五个 agent,信号可靠度依次下降:
+支持七个 agent,信号可靠度依次下降:
 
 - **claude**:~/.claude/projects/**/*.jsonl,每次调用 Skill 工具都有一条结构化
   tool_use 记录(name="Skill", input.skill=技能名),信号干净。resume/fork 会把
@@ -18,24 +18,28 @@
   每行是自己的形状:{"type":"function_call","name":"Skill",
   "arguments":"{\\"skill\\":...}"(JSON 字符串),"callId","sessionId","cwd",
   "timestamp"(毫秒)}。callId 有 "Skill_0" 这种按会话计数的写法、跨会话会重名,
-  所以去重键是 (sessionId, callId) 而不是光 callId。
+  所以去重键是 workbuddy:<sessionId>:<callId> 而不是光 callId。
+- **workbuddy_ai**:~/.workbuddy-ai/projects/<项目>/<会话>.jsonl,国际版
+  WorkBuddy AI,行形状与去重方式同 workbuddy(去重键前缀为 workbuddy_ai:)。
+- **qoder**:~/.qoder/projects/**/*.jsonl + ~/.qoder-cn/projects/**/*.jsonl,结构化
+  tool_use 记录同 claude(name="Skill", input.skill=技能名),按 qoder:<id> 去重。
 - **codex**:~/.codex/sessions/**/*.jsonl + ~/.codex/archived_sessions/*.jsonl。
   Codex 自身的技能调用检测就是启发式(源码里的隐式调用检测:命令读了 SKILL.md
   或跑了技能 scripts/ 下的脚本),Codex App 显示的 "runs" 也来自这套检测。
   这里对齐它的口径:只认 response_item 里 exec 类工具调用的**命令文本**
   (会话文件里到处是 SKILL.md 字样——turn_context 每轮注入技能列表、输出回显、
   compacted 历史副本,全都不是触发);路径必须落在标准技能放置目录
-  (.claude/.codex/.agents/.zcode/.workbuddy,可带 skills 子层)——在 skills-hub 库目录里开发技能
-  不算使用;命中"读 SKILL.md"或"跑 <技能>/scripts/ 脚本"都算;**同一轮
-  (turn_context 分界)同一技能只算一次**。语义即「触发轮数」,与 Codex App 的
-  runs 同口径(实测三个技能对齐度 93%-100%;App 只从 2026-05 功能上线后开始记,
-  我们扫全部历史,所以老技能这边的数字会更大)。
+  (.claude/.codex/.agents/.agent/.zcode/.workbuddy/.workbuddy-ai/.qoder/.qoder-cn/.gemini/config,
+  可带 skills 子层)——在 skills-hub 库目录里开发技能不算使用;命中"读 SKILL.md"
+  或"跑 <技能>/scripts/ 脚本"都算;**同一轮(turn_context 分界)同一技能只算一次**。
+  语义即「触发轮数」,与 Codex App 的 runs 同口径(实测三个技能对齐度 93%-100%;
+  App 只从 2026-05 功能上线后开始记,我们扫全部历史,所以老技能这边的数字会更大)。
 
 Cursor 的本地存储(state.vscdb 里的 aiService.prompts / cursorDiskKV 等 key)是
 社区逆向出来的、官方不公开的格式,版本升级随时可能改动导致静默失效,暂不接入;
 等社区/官方有更稳定的参考再说。
 
-五者共用同一张 events 表,按 (agent, skill, day, project) 聚合、增量扫描(文件类
+七者共用同一张 events 表,按 (agent, skill, day, project) 聚合、增量扫描(文件类
 的按字节偏移,sqlite 类的按 rowid 高水位),本模块对所有数据源都只读不改。
 """
 import json
@@ -107,25 +111,44 @@ def _default_workbuddy_projects_dir():
     return Path(base) / "projects"
 
 
+def _default_workbuddy_ai_projects_dir():
+    """国际版 WorkBuddy AI:<WORKBUDDY_AI_HOME>/projects/<项目>/*.jsonl,默认 ~/.workbuddy-ai。"""
+    override = os.environ.get("WORKBUDDY_AI_PROJECTS_DIR")
+    if override:
+        return Path(override)
+    base = os.environ.get("WORKBUDDY_AI_HOME") or (Path.home() / ".workbuddy-ai")
+    return Path(base) / "projects"
+
+
+def _default_qoder_dirs():
+    """Qoder / Qoder CN 会话目录:格式同 Claude Code 的 tool_use(name='Skill')。"""
+    override = os.environ.get("QODER_PROJECTS_DIR")
+    if override:
+        return [Path(override)]
+    return [Path.home() / ".qoder" / "projects", Path.home() / ".qoder-cn" / "projects"]
+
+
 DEFAULT_CLAUDE_PROJECTS_DIR = _default_claude_projects_dir()
 DEFAULT_CODEX_DIRS = _default_codex_dirs()
 DEFAULT_OPENCODE_DB = _default_opencode_db()
 DEFAULT_ZCODE_DB = _default_zcode_db()
 DEFAULT_WORKBUDDY_PROJECTS_DIR = _default_workbuddy_projects_dir()
+DEFAULT_WORKBUDDY_AI_PROJECTS_DIR = _default_workbuddy_ai_projects_dir()
+DEFAULT_QODER_DIRS = _default_qoder_dirs()
 
-SUPPORTED_AGENTS = ("claude", "codex", "opencode", "zcode", "workbuddy")
+SUPPORTED_AGENTS = ("claude", "codex", "opencode", "zcode", "workbuddy", "workbuddy_ai", "qoder")
 
 _LOCK = threading.Lock()
 _SENTINEL_DAY = "0000-00-00"   # 时间戳缺失/解析失败时的占位日:排序恒最早,不会污染"今日/近N天"
-# 只认标准技能放置目录下的路径(.claude/.codex/.agents/.zcode/.workbuddy,可带 skills 子层,兼容 Windows 反斜杠)。
+# 只认标准技能放置目录下的路径(与 webui.KINDS 同一套目录族,可带 skills 子层,兼容 Windows 反斜杠)。
 # 库目录(library/<name>/SKILL.md)故意不匹配:在 skills-hub 里开发技能不算使用。
-_SKILL_PATH_RE = re.compile(r'\.(?:claude|codex|agents|zcode|workbuddy)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+SKILL\.md')
+_SKILL_PATH_RE = re.compile(r'\.(?:claude|codex|agents|agent|zcode|workbuddy|workbuddy-ai|qoder|qoder-cn|gemini[/\\]+config)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+SKILL\.md')
 # 隐式调用的另一半:跑了技能 scripts/ 目录下的脚本(与 Codex 自身检测同口径)
-_SKILL_SCRIPT_RE = re.compile(r'\.(?:claude|codex|agents|zcode|workbuddy)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+scripts[/\\]')
+_SKILL_SCRIPT_RE = re.compile(r'\.(?:claude|codex|agents|agent|zcode|workbuddy|workbuddy-ai|qoder|qoder-cn|gemini[/\\]+config)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+scripts[/\\]')
 # Codex 里真正"发起执行"的 exec 类工具;apply_patch(编辑)、update_plan、read_mcp_resource 等都不算触发
 _CODEX_EXEC_TOOLS = {"exec_command", "exec", "shell", "local_shell", "container.exec"}
 
-_SCHEMA_VERSION = 4   # v4:接入 zcode / workbuddy,且 part 库里 status=error 的调用不再计数;升版时全量重建
+_SCHEMA_VERSION = 5   # v5:接入 workbuddy_ai 与 qoder/qoder-cn;升版时全量重建
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS files (
@@ -235,7 +258,7 @@ def _claude_skill_events(raw_line: bytes):
     return out
 
 
-def _scan_claude(root):
+def _scan_claude(root, agent="claude", id_prefix=""):
     if not root.is_dir():
         return
     conn = _conn()
@@ -245,7 +268,7 @@ def _scan_claude(root):
                 st = path.stat()
             except OSError:
                 continue
-            row = _file_row(conn, "claude", path)
+            row = _file_row(conn, agent, path)
             if row and row[0] == st.st_mtime and row[1] == st.st_size:
                 continue
             prev_offset = row[2] if row and st.st_size >= row[1] else 0
@@ -258,12 +281,13 @@ def _scan_claude(root):
                 for call_id, key in _claude_skill_events(raw):
                     if call_id:
                         # resume/fork 会把历史消息原样复制进新会话文件:同一 tool_use id 只算一次
-                        cur = conn.execute("INSERT OR IGNORE INTO claude_calls(id) VALUES(?)", (call_id,))
+                        cur = conn.execute("INSERT OR IGNORE INTO claude_calls(id) VALUES(?)",
+                                           (f"{id_prefix}{call_id}",))
                         if cur.rowcount == 0:
                             continue
                     tally[key] = tally.get(key, 0) + 1
-            _add_events(conn, "claude", tally)
-            _save_file_row(conn, "claude", path, st.st_mtime, st.st_size, new_offset)
+            _add_events(conn, agent, tally)
+            _save_file_row(conn, agent, path, st.st_mtime, st.st_size, new_offset)
         conn.commit()
     finally:
         conn.close()
@@ -437,7 +461,7 @@ def _scan_part_db(db_path, agent):
 
 # ---------- WorkBuddy:结构化 Skill 调用,布局同 Claude、每行形状是自己的 ----------
 
-def _workbuddy_skill_events(raw_line: bytes):
+def _workbuddy_skill_events(raw_line: bytes, agent: str = "workbuddy"):
     if b'"Skill"' not in raw_line:
         return []
     try:
@@ -461,11 +485,11 @@ def _workbuddy_skill_events(raw_line: bytes):
     project = obj.get("cwd") or ""
     # callId 可能是 "Skill_0" 这种按会话计数的写法,跨会话会重名,所以带上 sessionId
     call_id = obj.get("callId")
-    uniq = f"workbuddy:{obj.get('sessionId') or ''}:{call_id}" if call_id else None
+    uniq = f"{agent}:{obj.get('sessionId') or ''}:{call_id}" if call_id else None
     return [(uniq, (name, day, project))]
 
 
-def _scan_workbuddy(root):
+def _scan_workbuddy(root, agent="workbuddy"):
     if not root.is_dir():
         return
     conn = _conn()
@@ -475,7 +499,7 @@ def _scan_workbuddy(root):
                 st = path.stat()
             except OSError:
                 continue
-            row = _file_row(conn, "workbuddy", path)
+            row = _file_row(conn, agent, path)
             if row and row[0] == st.st_mtime and row[1] == st.st_size:
                 continue
             prev_offset = row[2] if row and st.st_size >= row[1] else 0
@@ -485,20 +509,21 @@ def _scan_workbuddy(root):
                 continue
             tally = {}
             for raw in lines:
-                for call_id, key in _workbuddy_skill_events(raw):
+                for call_id, key in _workbuddy_skill_events(raw, agent=agent):
                     if call_id:
                         cur = conn.execute("INSERT OR IGNORE INTO claude_calls(id) VALUES(?)", (call_id,))
                         if cur.rowcount == 0:
                             continue   # 同一次调用被复制进了别的会话文件
                     tally[key] = tally.get(key, 0) + 1
-            _add_events(conn, "workbuddy", tally)
-            _save_file_row(conn, "workbuddy", path, st.st_mtime, st.st_size, new_offset)
+            _add_events(conn, agent, tally)
+            _save_file_row(conn, agent, path, st.st_mtime, st.st_size, new_offset)
         conn.commit()
     finally:
         conn.close()
 
 
-def scan(claude_dir=None, codex_dirs=None, opencode_db=None, zcode_db=None, workbuddy_dir=None):
+def scan(claude_dir=None, codex_dirs=None, opencode_db=None, zcode_db=None,
+         workbuddy_dir=None, workbuddy_ai_dir=None, qoder_dirs=None):
     """增量扫描各 agent 的新增/变化记录,把新事件并入 usage.sqlite3。"""
     with _LOCK:
         _scan_claude(Path(claude_dir) if claude_dir else DEFAULT_CLAUDE_PROJECTS_DIR)
@@ -506,16 +531,20 @@ def scan(claude_dir=None, codex_dirs=None, opencode_db=None, zcode_db=None, work
             _scan_codex(Path(root))
         _scan_part_db(Path(opencode_db) if opencode_db else DEFAULT_OPENCODE_DB, "opencode")
         _scan_part_db(Path(zcode_db) if zcode_db else DEFAULT_ZCODE_DB, "zcode")
-        _scan_workbuddy(Path(workbuddy_dir) if workbuddy_dir else DEFAULT_WORKBUDDY_PROJECTS_DIR)
+        _scan_workbuddy(Path(workbuddy_dir) if workbuddy_dir else DEFAULT_WORKBUDDY_PROJECTS_DIR, "workbuddy")
+        _scan_workbuddy(Path(workbuddy_ai_dir) if workbuddy_ai_dir else DEFAULT_WORKBUDDY_AI_PROJECTS_DIR, "workbuddy_ai")
+        for root in (qoder_dirs if qoder_dirs is not None else DEFAULT_QODER_DIRS):
+            _scan_claude(Path(root), agent="qoder", id_prefix="qoder:")
 
 
-def stats(claude_dir=None, codex_dirs=None, opencode_db=None, zcode_db=None, workbuddy_dir=None):
+def stats(claude_dir=None, codex_dirs=None, opencode_db=None, zcode_db=None,
+          workbuddy_dir=None, workbuddy_ai_dir=None, qoder_dirs=None):
     """扫描后返回 {技能名: {total, d7, d30, today, last_day, projects, by_agent}}。
 
     by_agent 是 {agent名: {total, d7, d30, today}} 的全量明细,给前端做「悬浮看各
     agent 占比」用;外层的 total/d7/d30/today 是各 agent 加总。
     """
-    scan(claude_dir, codex_dirs, opencode_db, zcode_db, workbuddy_dir)
+    scan(claude_dir, codex_dirs, opencode_db, zcode_db, workbuddy_dir, workbuddy_ai_dir, qoder_dirs)
     with _LOCK:
         conn = _conn()
         try:

@@ -55,19 +55,34 @@ NO_HOOKS_DIR = HUB / ".state" / "no-hooks"   # 空目录:管理器发起的 git 
 PORT = 7799
 SERVER_PORT = PORT
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
-# 技能可放置的目录族:每族都是 ~/.<kind>/skills(全局)和 <项目>/.<kind>/skills(项目级)。
+# 技能可放置的目录族:默认全局为 ~/.<kind>/skills、项目级为 <项目>/.<kind>/skills,
+# 也可通过 rel / proj_rel 指定异构子路径(如 Antigravity 全局 ~/.gemini/config/skills、项目 .agent/skills)。
 # always=True 的族即使本机还没这个目录也一直显示(装了就能用);其余按目录是否存在决定要不要露出,
 # 免得没装这些工具的机器上界面被一堆空位置占满。新增一族只要在这里加一行 + 补三条文案
 # (pill_<kind> / cc_<kind> / radio_<kind>),前后端其余部分都由 KINDS 驱动。
 KIND_META = {
-    "claude":    {"icon": "C", "always": True},
-    "codex":     {"icon": "X", "always": True},
-    "agents":    {"icon": "A", "always": False},
-    "zcode":     {"icon": "Z", "always": False},
-    "workbuddy": {"icon": "W", "always": False},
+    "claude":       {"icon": "C", "always": True},
+    "codex":        {"icon": "X", "always": True},
+    "agents":       {"icon": "A", "always": False},
+    "zcode":        {"icon": "Z", "always": False},
+    "workbuddy":    {"icon": "W", "always": False},
+    "workbuddy_ai": {"icon": "I", "always": False, "rel": ".workbuddy-ai/skills", "proj_rel": ".workbuddy-ai/skills"},
+    "qoder":        {"icon": "Q", "always": False},
+    "qoder_cn":     {"icon": "N", "always": False, "rel": ".qoder-cn/skills", "proj_rel": ".qoder-cn/skills"},
+    "antigravity":  {"icon": "G", "always": False, "rel": ".gemini/config/skills", "proj_rel": ".agent/skills"},
 }
 KINDS = tuple(KIND_META)
-ROOTS = {k: Path.home() / f".{k}/skills" for k in KINDS}
+
+
+def kind_rel_root(k: str) -> str:
+    return KIND_META.get(k, {}).get("rel") or f".{k}/skills"
+
+
+def proj_rel_dir(k: str) -> str:
+    return KIND_META.get(k, {}).get("proj_rel") or f".{k}/skills"
+
+
+ROOTS = {k: Path.home() / kind_rel_root(k) for k in KINDS}
 
 # 写 API 的会话令牌:每次启动随机生成,只随页面下发,POST 必须带上(防跨站)
 CSRF_TOKEN = secrets.token_hex(16)
@@ -141,7 +156,7 @@ def entry_state(p: Path, name: str) -> str:
             return "broken-link"
         return "hub-link" if str(Path(link)).startswith(str(LIB)) else "foreign-link"
     if p.is_dir():
-        if (LIB / name).is_dir():
+        if (LIB / name).is_dir() and not _externally_owned(p):
             return "copy-synced" if dirs_equal(LIB / name, p) else "copy-diverged"
         return "local-dir"
     return "absent"
@@ -208,9 +223,10 @@ def open_in_file_manager(p: Path):
 # ---------- 链接与放置(原 skillctl 的核心操作,纯 Python 跨平台实现) ----------
 
 def kind_aliases() -> dict:
-    """哪些全局目录族的根(~/.<kind>/skills)其实指向了别处。
+    """哪些全局目录族的根(~/.<kind>/skills 或多层子路径)其实指向了别处。
 
-    两种情形都算:①根被软链接到 ~/.<kind>/ 之外(别的工具把它接管了);②两族解析到同一个真实目录。
+    两种情形都算:①根(或其上层工具目录)被软链接到自家工具根目录之外(别的工具把它接管了);
+    ②两族解析到同一个真实目录。
     2026-09-02 实例:Mirasim 把 ~/.claude/skills 和 ~/.agents/skills 都改成指向 ~/.mirasim/skills 的
     软链接,于是页面上拨 Claude 的开关 Agents 也跟着亮、反之亦然——链接其实落进了同一个目录。
     返回 {kind: {"resolved": 真实路径, "same_as": [与之同目录的其他族]}};正常机器上是空 dict。"""
@@ -218,8 +234,10 @@ def kind_aliases() -> dict:
     out = {}
     for k, r in real.items():
         same = sorted(o for o, r2 in real.items() if o != k and r2 == r)
-        home = os.path.realpath(ROOTS[k].parent)
-        outside = not r.startswith(home + os.sep)
+        rel_parts = Path(kind_rel_root(k)).parts
+        base_home = os.path.realpath(ROOTS[k].parents[len(rel_parts) - 1])
+        tool_home = os.path.join(base_home, rel_parts[0])
+        outside = not r.startswith(tool_home + os.sep)
         if same or outside:
             out[k] = {"resolved": r, "same_as": same}
     return out
@@ -229,7 +247,7 @@ def resolve_place(target: str) -> Path:
     if target in KINDS:
         return ROOTS[target]
     proj, _, kind = target.partition("::")
-    return Path(proj).expanduser() / f".{kind or 'claude'}" / "skills"
+    return Path(proj).expanduser() / proj_rel_dir(kind or "claude")
 
 
 def make_link(entry: Path, src: Path) -> str:
@@ -292,6 +310,8 @@ def links_enable(target: str, names, lang="zh") -> dict:
             continue
         make_link(e, LIB / s)
         done.append(s)
+    if target not in KINDS:
+        sync_project_git_exclude(target.partition("::")[0])
     out = L({"_lang": lang}, f"已开启 {len(done)} 个", f"Enabled {len(done)}") if done else L({"_lang": lang}, "没有开启任何技能", "No skills were enabled")
     if skipped:
         out += L({"_lang": lang}, ";跳过: ", "; skipped: ") + ", ".join(skipped)
@@ -315,13 +335,125 @@ def links_disable(target: str, names, lang="zh") -> dict:
             done.append(s)
         else:
             refused.append(f"{s}({st}:" + L({"_lang": lang}, "有本地改动或非本库管理,请手动处理", "has local changes or isn't managed by this library, handle it manually") + ")")
+    if target not in KINDS:
+        sync_project_git_exclude(target.partition("::")[0])
     out = L({"_lang": lang}, f"已关闭 {len(done)} 个", f"Disabled {len(done)}") if done else L({"_lang": lang}, "没有关闭任何技能", "No skills were disabled")
     if refused:
         out += L({"_lang": lang}, ";拒绝: ", "; refused: ") + ", ".join(refused)
     return {"ok": not refused, "out": out}
 
 
-# ---------- 项目注册表 ----------
+# ---------- 项目注册表与 Git 零污染排除 ----------
+
+def _git_repo_of(dir_path: Path):
+    """返回 dir_path 所在 Git 仓库的 (worktree_top, common_git_dir),不在 Git 仓库内则返回 None。
+    纯文件系统解析(兼容 git worktree 的 .git 文件与 commondir),无需起子进程,也不触碰 .gitignore。"""
+    try:
+        d = dir_path.expanduser().resolve()
+    except OSError:
+        return None
+    while True:
+        g = d / ".git"
+        try:
+            if g.is_dir():
+                return d, g
+            if g.is_file():
+                first = g.read_text(errors="ignore").splitlines()[0].strip() if g.stat().st_size else ""
+                if first.startswith("gitdir:"):
+                    raw = first[len("gitdir:"):].strip()
+                    own = Path(raw) if Path(raw).is_absolute() else (d / raw).resolve()
+                    common = own
+                    cd = own / "commondir"
+                    if cd.is_file():
+                        c_raw = cd.read_text(errors="ignore").strip()
+                        if c_raw:
+                            common = Path(c_raw) if Path(c_raw).is_absolute() else (own / c_raw).resolve()
+                    return d, common
+        except OSError:
+            pass
+        if d.parent == d:
+            return None
+        d = d.parent
+
+
+_EXCLUDE_END = "# <<< skills-hub <<<"
+
+
+def _exclude_begin(proj: Path) -> str:
+    return f"# >>> skills-hub: managed skills in {proj.as_posix()} >>>"
+
+
+def sync_project_git_exclude(proj_dir) -> None:
+    """把本库在项目内放置的技能路径维护进 <common_git>/info/exclude 的独立标记块,
+    绝不修改项目自身的 .gitignore,确保 git status 零脏文件;全部关闭后自动移除标记块。"""
+    proj = Path(proj_dir).expanduser().resolve()
+    repo = _git_repo_of(proj)
+    if not repo:
+        return
+    top, common = repo
+    try:
+        rel_proj = proj.relative_to(top)
+    except ValueError:
+        return
+    managed = set()
+    if proj.is_dir():
+        for k in KINDS:
+            rel_k = Path(proj_rel_dir(k))
+            d = proj / rel_k
+            if not d.is_dir():
+                continue
+            try:
+                entries = sorted(d.iterdir())
+            except OSError:
+                continue
+            for e in entries:
+                if e.name.startswith("."):
+                    continue
+                if entry_state(e, e.name) in ("hub-link", "copy-synced", "copy-diverged", "broken-link"):
+                    rel_e = (rel_proj / rel_k / e.name) if str(rel_proj) != "." else (rel_k / e.name)
+                    # 不加末尾斜杠:Git 里目录软链接是 mode 120000,带末尾斜杠不会匹配软链接;
+                    # 同时转义 gitignore 通配元字符(\ * ? [ ])与末尾空格,保证 [locale] 等路由目录精确生效。
+                    escaped = re.sub(r"([\\*?\[\]])", r"\\\1", rel_e.as_posix())
+                    if escaped.endswith(" "):
+                        escaped = escaped[:-1] + "\\ "
+                    managed.add("/" + escaped)
+    excl = common / "info" / "exclude"
+    begin = _exclude_begin(proj)
+    old_text = ""
+    if excl.is_file():
+        try:
+            old_text = excl.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return
+    elif not managed:
+        return
+    kept_lines = []
+    skipping = False
+    for line in old_text.splitlines():
+        if line.strip() == begin:
+            skipping = True
+            continue
+        if skipping:
+            if line.strip() == _EXCLUDE_END:
+                skipping = False
+            continue
+        kept_lines.append(line)
+    while kept_lines and kept_lines[-1] == "":
+        kept_lines.pop()
+    if managed:
+        if kept_lines:
+            kept_lines.append("")
+        kept_lines.append(begin)
+        kept_lines.extend(sorted(managed))
+        kept_lines.append(_EXCLUDE_END)
+    new_text = ("\n".join(kept_lines) + "\n") if kept_lines else ""
+    if new_text != old_text:
+        try:
+            excl.parent.mkdir(parents=True, exist_ok=True)
+            excl.write_text(new_text, encoding="utf-8")
+        except OSError:
+            pass
+
 
 def ui_conf():
     return load_json(UI_CONF_FILE, {"clean_empty_dirs": True})
@@ -343,40 +475,66 @@ def register_target(target: str):
         TARGETS_FILE.write_text("\n".join(ts) + "\n")
 
 
+def _resolve_safe(p: Path) -> Path:
+    try:
+        return p.resolve()
+    except OSError:
+        return p
+
+
 def clean_targets():
     kept, removed = [], []
     for t in read_targets():
         alive = False
         for kind in KINDS:
-            d = Path(t) / f".{kind}" / "skills"
-            if d.is_dir() and any(
-                entry_state(e, e.name) in ("hub-link", "copy-synced", "copy-diverged", "broken-link")
-                for e in d.iterdir() if not e.name.startswith(".")
-            ):
-                alive = True
+            d = Path(t) / proj_rel_dir(kind)
+            if not d.is_dir():
+                continue
+            try:
+                entries = list(d.iterdir())
+            except OSError:
+                continue
+            for e in entries:
+                if e.name.startswith("."):
+                    continue
+                st = entry_state(e, e.name)
+                if st in ("hub-link", "copy-synced", "copy-diverged", "broken-link") or (
+                    st == "local-dir" and adoptable(e)
+                ):
+                    alive = True
+                    break
+            if alive:
                 break
+        if not alive:
+            sync_project_git_exclude(t)
         (kept if alive else removed).append(t)
     TARGETS_FILE.write_text("\n".join(kept) + ("\n" if kept else ""))
     return removed
 
 
 def cleanup_target_dirs(target: str):
-    """从项目移除技能后:skills 目录空了就删掉,上层 .<kind> 目录也空了就一并删。
+    """从项目移除技能后:skills 目录空了就删掉,上层空目录也逐级删(直至项目根为止)。
     只作用于项目目录,永不碰全局家目录。"""
     if target in KINDS:
         return
     proj, _, kind = target.partition("::")
-    d = Path(proj) / f".{kind or 'claude'}" / "skills"
+    proj = str(Path(proj).expanduser().resolve())
+    rel = Path(proj_rel_dir(kind or "claude"))
+    cur = Path(proj) / rel
     try:
-        if d.is_dir() and not any(d.iterdir()):
-            d.rmdir()
-            if not any(d.parent.iterdir()):
-                d.parent.rmdir()
+        for _ in range(len(rel.parts)):
+            if cur.is_dir() and not any(cur.iterdir()):
+                cur.rmdir()
+                cur = cur.parent
+            else:
+                break
     except OSError:
         pass
-    if not any((Path(proj) / f".{k}" / "skills").is_dir() for k in KINDS):
-        kept = [t for t in read_targets() if t != proj]
-        if len(kept) != len(read_targets()):
+    sync_project_git_exclude(proj)
+    if not any((Path(proj) / proj_rel_dir(k)).is_dir() for k in KINDS):
+        old_targets = read_targets()
+        kept = [t for t in old_targets if t != proj and str(_resolve_safe(Path(t).expanduser())) != proj]
+        if len(kept) != len(old_targets):
             TARGETS_FILE.write_text("\n".join(kept) + ("\n" if kept else ""))
 
 
@@ -868,10 +1026,10 @@ def api_state():
     org = origins()
     projects = [t for t in read_targets() if Path(t).exists()]
     stale = [t for t in read_targets() if not Path(t).exists()]
-    # 项目级放置点:每个项目下实际存在的 .<kind>/skills 目录各算一个
-    proj_targets = [{"path": p, "kind": kind, "target": f"{p}::{kind}"}
+    # 项目级放置点:每个项目下实际存在的技能子目录各算一个
+    proj_targets = [{"path": p, "kind": kind, "target": f"{p}::{kind}", "rel": proj_rel_dir(kind)}
                     for p in projects for kind in KINDS
-                    if (Path(p) / f".{kind}" / "skills").is_dir()]
+                    if (Path(p) / proj_rel_dir(kind)).is_dir()]
     skills = []
     for dname in sorted(os.listdir(LIB)) if LIB.is_dir() else []:
         d = LIB / dname
@@ -879,7 +1037,7 @@ def api_state():
             continue
         places = {k: entry_state(ROOTS[k] / dname, dname) for k in KINDS}
         places["projects"] = {t["target"]: entry_state(
-            Path(t["path"]) / f".{t['kind']}" / "skills" / dname, dname) for t in proj_targets}
+            Path(t["path"]) / proj_rel_dir(t["kind"]) / dname, dname) for t in proj_targets}
         created, updated = skill_times(d)
         skills.append({"name": dname, "desc": desc_of(dname), "origin": org.get(dname),
                        "places": places, "created": created, "updated": updated})
@@ -889,7 +1047,7 @@ def api_state():
     divergences = []     # 结构化:每个"独立副本已和库不同"的技能,供前端做可点击入口
     roots = [(k, ROOTS[k]) for k in KINDS] + \
             [(f"{t['path']}::{t['kind']}",
-              Path(t["path"]) / f".{t['kind']}" / "skills") for t in proj_targets]
+              Path(t["path"]) / proj_rel_dir(t["kind"])) for t in proj_targets]
     for target, root in roots:
         if not root.is_dir():
             continue
@@ -925,7 +1083,7 @@ def api_state():
         autostart = "com.skills-hub.webui" in sh(["launchctl", "list"]).stdout
     return {"skills": skills, "projects": projects, "proj_targets": proj_targets,
             # 目录族清单交给前端渲染:哪些一直显示、哪些等本机真有那个目录才显示,前端按 kind_roots 判断
-            "kinds": [{"kind": k, **KIND_META[k], "root": f"~/.{k}/skills"} for k in KINDS],
+            "kinds": [{"kind": k, **KIND_META[k], "root": f"~/{kind_rel_root(k)}", "proj_rel": proj_rel_dir(k)} for k in KINDS],
             "kind_roots": {k: ROOTS[k].is_dir() for k in KINDS},
             "kind_aliases": aliases,
             "stale_targets": stale, "warnings": warnings, "divergences": divergences,
@@ -945,10 +1103,10 @@ def op_toggle(b):
         # 这一族的根被软链接到了别处(或与另一族同目录):在这里放链接会同时出现在另一处,
         # 用户看到的就是「拨 Claude 会连带 Agents 亮」。先修目录再操作,不替他猜哪一边才是对的。
         return {"ok": False, "out": L(b,
-            f"~/.{b['target']}/skills 是指向 {alias['resolved']} 的软链接"
+            f"~/{kind_rel_root(b['target'])} 是指向 {alias['resolved']} 的软链接"
             + (f",与 {'/'.join(alias['same_as'])} 同目录" if alias["same_as"] else "")
             + ",拨开关会串到别处。先把它恢复成真实目录再操作(技能页顶部有说明)",
-            f"~/.{b['target']}/skills is a symlink to {alias['resolved']}"
+            f"~/{kind_rel_root(b['target'])} is a symlink to {alias['resolved']}"
             + (f", shared with {'/'.join(alias['same_as'])}" if alias["same_as"] else "")
             + " — toggles would leak elsewhere. Restore it as a real directory first (see the notice on the Skills tab)")}
     if b["on"]:
@@ -1028,16 +1186,40 @@ def op_delete(b):
     return {"ok": True, "out": msg}
 
 
+def _skill_entry_host(p: Path):
+    """若 p 是某个标准技能根目录下的条目,返回 (is_global, host_root);否则返回 None。"""
+    parent = p.parent
+    parent_real = _resolve_safe(parent)
+    home = Path.home()
+    home_real = _resolve_safe(home)
+    for r in ROOTS.values():
+        r_real = _resolve_safe(r)
+        if parent == r or parent_real == r_real:
+            return True, home
+    for k in KINDS:
+        g = home / kind_rel_root(k)
+        g_real = _resolve_safe(g)
+        if parent == g or parent_real == g_real:
+            return True, home
+    for k in KINDS:
+        rel_parts = Path(proj_rel_dir(k)).parts
+        if len(parent.parts) > len(rel_parts) and parent.parts[-len(rel_parts):] == rel_parts:
+            root = Path(*parent.parts[:-len(rel_parts)])
+            is_global = root == home or _resolve_safe(root) == home_real
+            return is_global, (home if is_global else root)
+    return None
+
+
 def in_skill_root(p: Path) -> bool:
-    """判断 p 是不是"标准技能根目录"下的一个条目:某个 KINDS 目录族(.claude/.codex/…)的
-    skills 子目录里(不管是全局 ~/ 下还是某个项目下)。用来决定"收编"还是"导入"。"""
-    return p.parent.name == "skills" and p.parent.parent.name in {f".{k}" for k in KINDS}
+    """判断 p 是不是"标准技能根目录"下的一个条目(不管是全局 ~/ 下还是某个项目下)。用来决定"收编"还是"导入"。"""
+    return _skill_entry_host(p) is not None
 
 
 def adopt_move(src: Path, name: str, lang: str = "zh") -> str:
     """收编的核心动作:移入库、原位置留软链接(失败则提示)。src 若在某个项目的标准位置下,
-    顺手把那个项目登记进项目列表,和「扫描项目目录」共用同一份登记表。
+    顺手把那个项目登记进项目列表并写入 info/exclude,和「扫描项目目录」共用同一份登记表。
     返回附加说明("" = 一切正常,否则是没能留下链接的提示)。"""
+    host = _skill_entry_host(src)
     shutil.move(str(src), str(LIB / name))
     note = ""
     try:
@@ -1048,11 +1230,60 @@ def adopt_move(src: Path, name: str, lang: str = "zh") -> str:
         else:
             note = L({"_lang": lang}, "(原位置未能留下链接,请在页面上重新开启)", " (couldn't leave a symlink at the original location — re-enable it on the page)")
     set_origin(name, {"type": "own", "adopted_from": str(src)})
-    if in_skill_root(src):
-        root = src.parent.parent.parent
-        if root != Path.home():
-            register_target(str(root))
+    if host and not host[0]:
+        register_target(str(host[1]))
+        sync_project_git_exclude(host[1])
     return note
+
+
+_MANAGED_MARKER_RE = re.compile(r"<!--\s*[a-z0-9_.-]+-managed\b", re.I)
+
+
+def _locked_by_skill_lock(e: Path) -> bool:
+    """目录名是否登记在上层 .skill-lock.json(如外部技能包管理器的锁文件)的 skills 表中。"""
+    seen = set()
+    for cand_dir in (e.parent.parent, _resolve_safe(e.parent).parent):
+        lock = cand_dir / ".skill-lock.json"
+        if lock in seen or not lock.is_file():
+            continue
+        seen.add(lock)
+        data = load_json(lock, None)
+        if isinstance(data, dict) and isinstance(data.get("skills"), dict) and e.name in data["skills"]:
+            return True
+    return False
+
+
+def _has_managed_marker(f: Path) -> bool:
+    """SKILL.md 头部是否带有 <!-- <tool>-managed ... --> 的外部工具托管标记。"""
+    try:
+        with f.open("r", encoding="utf-8", errors="ignore") as fp:
+            head = fp.read(2048)
+    except OSError:
+        return False
+    return bool(_MANAGED_MARKER_RE.search(head))
+
+
+def _tracked_by_project_git(e: Path) -> bool:
+    """项目级标准技能目录下的 SKILL.md 是否已被该项目自身的 Git 仓库纳入版本控制。
+    只作用于项目级放置点(全局目录即使家目录有 .git 也不拦),且排除本库 HUB 自身。"""
+    host = _skill_entry_host(e)
+    if host is None or host[0]:
+        return False
+    repo = _git_repo_of(e)
+    if not repo or repo[0] == _resolve_safe(HUB):
+        return False
+    try:
+        rel_f = (e / "SKILL.md").resolve().relative_to(repo[0])
+    except (OSError, ValueError):
+        return False
+    return git(["ls-files", "--error-unmatch", "--", rel_f.as_posix()], cwd=repo[0]).returncode == 0
+
+
+def _externally_owned(e: Path) -> bool:
+    """目录是否明确由外部工具或项目自身 Git 维护(不归本库收编,也不视为本库放出的副本)。"""
+    f = e / "SKILL.md"
+    return (read_link(f) is not None or _locked_by_skill_lock(e)
+            or _has_managed_marker(f) or _tracked_by_project_git(e))
 
 
 def op_adopt(b):
@@ -1060,6 +1291,14 @@ def op_adopt(b):
     src = Path(str(src).rstrip("/"))
     if not (src / "SKILL.md").exists():
         return {"ok": False, "out": L(b, f"{src} 里没有 SKILL.md,不是技能目录", f"No SKILL.md in {src} — not a skill directory")}
+    if _tracked_by_project_git(src):
+        return {"ok": False, "out": L(b,
+            "该技能已纳入项目自身的 Git 版本控制,不能移出收编;如需复制一份进库请用「导入目录」",
+            'This skill is tracked by the project\'s own Git repository and cannot be moved out; use "Import Dir" to copy a snapshot instead')}
+    if read_link(src) is not None or _externally_owned(src):
+        return {"ok": False, "out": L(b,
+            "该技能由外部工具维护,直接挪走会破坏其更新;如需复制一份进库请用「导入目录」",
+            'This skill is managed by another tool — moving it would break its updates; use "Import Dir" to copy it instead')}
     name = src.name
     if not NAME_RE.match(name):
         return {"ok": False, "out": L(b, "名字须小写字母/数字/连字符,改名后再收编", "Name must be lowercase letters/digits/hyphens — rename it, then adopt again")}
@@ -1071,10 +1310,11 @@ def op_adopt(b):
 
 
 def adoptable(e: Path) -> bool:
-    """目录算不算"可收编的散装技能":要有真实的 SKILL.md。
-    SKILL.md 本身是软链的目录属于别的工具在管理(挪走会弄坏人家),不算。"""
+    """目录算不算"可收编的散装技能":要有真实的 SKILL.md,且不归外部工具或项目自身 Git 管理。"""
+    if read_link(e) is not None:
+        return False
     f = e / "SKILL.md"
-    return f.exists() and read_link(f) is None
+    return f.exists() and not _externally_owned(e)
 
 
 def op_scan_local(b):
@@ -1109,7 +1349,7 @@ def op_scan_local(b):
     if scope in ("all", "project"):
         for p in read_targets():
             for k in KINDS:
-                check(Path(p) / f".{k}" / "skills", f"{p}::{k}")
+                check(Path(p) / proj_rel_dir(k), f"{p}::{k}")
     return {"ok": True, "found": found}
 
 
@@ -1128,10 +1368,10 @@ def op_adopt_bulk(b):
 def op_import(b):
     """从任意目录导入:单个技能目录(内有 SKILL.md),或含多个技能子目录的父目录。
     只认 SKILL.md 这一个标准,目录里其余文件原样保留。
-    源如果本来就在标准技能根目录下(某个 .<kind> 的 skills 子目录),
+    源如果本来就在标准技能根目录下(某个 .<kind> 的 skills 子目录)且属于可收编的本地散装技能,
     按「收编」处理——移入库、原位置留软链接,跟扫描发现的技能待遇一致;
-    否则视为随手一个目录(下载缓存、别人分享的文件夹等),按「导入」处理——
-    复制进库,原目录不动,不会往下载目录或别人的仓库里塞软链接。"""
+    否则(普通目录、受项目自身 Git 跟踪或外部工具托管的技能)按「导入」处理——
+    复制进库,原目录不动,不会破坏外部工具或项目仓库。"""
     if b.get("probe"):
         src = Path((b.get("path") or "").strip()).expanduser()
         if not src.is_dir():
@@ -1144,10 +1384,11 @@ def op_import(b):
                 desc = parse_desc((d / "SKILL.md").read_text())[:80]
             except OSError:
                 desc = ""
+            will_adopt = in_skill_root(d) and adoptable(d)
             found.append({"path": str(d), "name": d.name, "desc": desc,
                           "conflict": (LIB / d.name).exists(),
                           "valid": bool(NAME_RE.match(d.name)),
-                          "willAdopt": in_skill_root(d)})
+                          "willAdopt": will_adopt})
         return {"ok": True, "found": found}
     adopted, copied, notes, failed = [], [], [], []
     for pstr in b.get("paths") or []:
@@ -1162,7 +1403,8 @@ def op_import(b):
         if (LIB / name).exists():
             failed.append(f"{name}(" + L(b, "库里已有同名", "already exists in the library") + ")")
             continue
-        if in_skill_root(d):
+        will_adopt = in_skill_root(d) and adoptable(d)
+        if will_adopt:
             note = adopt_move(d, name, b.get("_lang", "zh"))
             adopted.append(name)
             if note:
@@ -1253,6 +1495,8 @@ def op_relink(b):
     trash.mkdir(parents=True, exist_ok=True)
     shutil.move(str(e), str(trash / name))
     make_link(e, LIB / name)
+    if target not in KINDS:
+        sync_project_git_exclude(target.partition("::")[0])
     git_commit(f"收回 {name} 副本为软链接({target})")
     return {"ok": True,
             "out": L(b, f"已把「{name}」收回为软链接(跟随库);旧副本备份在 attic/trash",

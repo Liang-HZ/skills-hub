@@ -17,7 +17,7 @@ sort_dir_asc:"当前正序,点击切为倒序",sort_dir_desc:"当前倒序,点�
 meta_created:"创建",meta_updated:"更新",
 empty_skills:"没有匹配的技能",no_desc:"还没写 description",
 agent_claude:"Claude Code",agent_codex:"Codex",agent_opencode:"OpenCode",agent_zcode:"zcode",agent_workbuddy:"WorkBuddy",agent_workbuddy_ai:"WorkBuddy AI",agent_qoder:"Qoder",
-pill_claude:"Claude 全局",pill_codex:"Codex 全局",pill_agents:"Agents 全局",pill_zcode:"zcode 全局",pill_workbuddy:"WorkBuddy 全局",pill_workbuddy_ai:"WorkBuddy AI 全局",pill_qoder:"Qoder 全局",pill_qoder_cn:"Qoder CN 全局",pill_antigravity:"Antigravity 全局",pill_add_proj:"＋ 项目",
+pill_claude:"Claude 全局",pill_codex:"Codex 全局",pill_opencode:"OpenCode 全局",pill_dsh:"DeepSeek Harness 全局",pill_agents:"Agents 全局",pill_zcode:"zcode 全局",pill_workbuddy:"WorkBuddy 全局",pill_workbuddy_ai:"WorkBuddy AI 全局",pill_qoder:"Qoder 全局",pill_qoder_cn:"Qoder CN 全局",pill_antigravity:"Antigravity 全局",pill_add_proj:"＋ 项目",
 t_edit:"编辑",t_view:"查看",t_check_update:"检查上游更新",t_fork:"转为独立副本,以后可编辑,不再跟随来源",t_delete:"删除",
 t_open_dir:"打开这个技能的文件夹,放脚本等其他文件",t_open_dir_btn:"打开目录",
 t_add_proj_title:"在某个项目目录里单独启用",
@@ -49,7 +49,7 @@ h_usage:"使用情况",sub_usage:"每个地方各自开了哪些技能。全局 
 btn_clean:"清理失效项目",h_global:"全局",h_projects:"各项目",n_places:"处",ph_search_proj:"搜项目…",
 empty_proj_new:"还没有项目在用技能。在「技能」页点某个技能的「＋ 项目」即可。",empty_proj_match:"没有匹配的项目",
 use_n_skills:"个技能",use_no_skill:"这里没开任何技能",use_pick:"＋ 开启技能",use_close_title:"点击在这里关闭",
-cc_claude:"Claude Code(全局)",cc_codex:"Codex(全局)",cc_agents:"Agents(通用,全局)",cc_zcode:"zcode(全局)",cc_workbuddy:"WorkBuddy(全局)",cc_workbuddy_ai:"WorkBuddy AI(全局)",cc_qoder:"Qoder(全局)",cc_qoder_cn:"Qoder CN(全局)",cc_antigravity:"Antigravity(全局)",
+cc_claude:"Claude Code(全局)",cc_codex:"Codex(全局)",cc_opencode:"OpenCode(全局)",cc_dsh:"DeepSeek Harness(全局)",cc_agents:"Agents(通用,全局)",cc_zcode:"zcode(全局)",cc_workbuddy:"WorkBuddy(全局)",cc_workbuddy_ai:"WorkBuddy AI(全局)",cc_qoder:"Qoder(全局)",cc_qoder_cn:"Qoder CN(全局)",cc_antigravity:"Antigravity(全局)",
 stale_proj:"失效项目(目录已不存在):",
 // 用量分析页
 nav_insights:"用量分析",h_insights:"用量分析",
@@ -175,7 +175,7 @@ m_no_desc_i:"还没写 description",
 m_row_conflict:"库里已有同名,跳过",m_row_invalid:"名字须小写字母/数字/连字符,改名后再来",
 m_row_adopt:"收编",m_row_adopt_hint:"源在标准技能目录下,会移入库、原位置留软链接(不是复制)",
 m_proj_label:"项目",m_empty_count:"处",
-radio_claude:".claude(Claude Code)",radio_codex:".codex(Codex)",radio_agents:".agents(通用)",radio_zcode:".zcode(zcode)",radio_workbuddy:".workbuddy(WorkBuddy)",radio_workbuddy_ai:".workbuddy-ai(WorkBuddy AI)",radio_qoder:".qoder(Qoder)",radio_qoder_cn:".qoder-cn(Qoder CN)",radio_antigravity:".agent(Antigravity)"
+radio_claude:".claude(Claude Code)",radio_codex:".codex(Codex)",radio_opencode:".opencode(OpenCode)",radio_dsh:".dsh(DeepSeek Harness)",radio_agents:".agents(通用)",radio_zcode:".zcode(zcode)",radio_workbuddy:".workbuddy(WorkBuddy)",radio_workbuddy_ai:".workbuddy-ai(WorkBuddy AI)",radio_qoder:".qoder(Qoder)",radio_qoder_cn:".qoder-cn(Qoder CN)",radio_antigravity:".agent(Antigravity)"
 },
 en:{
 app_name:"Skills Hub",app_sub:"Manage once · Use everywhere",
@@ -194,7 +194,7 @@ sort_dir_asc:"Ascending — click for descending",sort_dir_desc:"Descending — 
 meta_created:"Created",meta_updated:"Updated",
 empty_skills:"No matching skills",no_desc:"No description yet",
 agent_claude:"Claude Code",agent_codex:"Codex",agent_opencode:"OpenCode",agent_zcode:"zcode",agent_workbuddy:"WorkBuddy",agent_workbuddy_ai:"WorkBuddy AI",agent_qoder:"Qoder",
-pill_claude:"Claude Global",pill_codex:"Codex Global",pill_agents:"Agents Global",pill_zcode:"zcode Global",pill_workbuddy:"WorkBuddy Global",pill_workbuddy_ai:"WorkBuddy AI Global",pill_qoder:"Qoder Global",pill_qoder_cn:"Qoder CN Global",pill_antigravity:"Antigravity Global",pill_add_proj:"＋ Project",
+pill_claude:"Claude Global",pill_codex:"Codex Global",pill_opencode:"OpenCode Global",pill_dsh:"DeepSeek Harness Global",pill_agents:"Agents Global",pill_zcode:"zcode Global",pill_workbuddy:"WorkBuddy Global",pill_workbuddy_ai:"WorkBuddy AI Global",pill_qoder:"Qoder Global",pill_qoder_cn:"Qoder CN Global",pill_antigravity:"Antigravity Global",pill_add_proj:"＋ Project",
 t_edit:"Edit",t_view:"View",t_check_update:"Check upstream for updates",t_fork:"Convert to standalone copy (editable, no longer follows source)",t_delete:"Delete",
 t_open_dir:"Open this skill's folder to add scripts and other files",t_open_dir_btn:"Open Dir",
 t_add_proj_title:"Enable in a specific project directory",
@@ -222,7 +222,7 @@ h_usage:"Usage",sub_usage:"Which skills are enabled where. Global = all sessions
 btn_clean:"Clean Stale Projects",h_global:"Global",h_projects:"Projects",n_places:"places",ph_search_proj:"Search projects…",
 empty_proj_new:"No projects using skills yet. Click ＋ Project on a skill in the Skills page.",empty_proj_match:"No matching projects",
 use_n_skills:"skills",use_no_skill:"No skills enabled here",use_pick:"＋ Enable Skill",use_close_title:"Click to disable here",
-cc_claude:"Claude Code (global)",cc_codex:"Codex (global)",cc_agents:"Agents (general, global)",cc_zcode:"zcode (global)",cc_workbuddy:"WorkBuddy (global)",cc_workbuddy_ai:"WorkBuddy AI (global)",cc_qoder:"Qoder (global)",cc_qoder_cn:"Qoder CN (global)",cc_antigravity:"Antigravity (global)",
+cc_claude:"Claude Code (global)",cc_codex:"Codex (global)",cc_opencode:"OpenCode (global)",cc_dsh:"DeepSeek Harness (global)",cc_agents:"Agents (general, global)",cc_zcode:"zcode (global)",cc_workbuddy:"WorkBuddy (global)",cc_workbuddy_ai:"WorkBuddy AI (global)",cc_qoder:"Qoder (global)",cc_qoder_cn:"Qoder CN (global)",cc_antigravity:"Antigravity (global)",
 stale_proj:"Stale projects (directory no longer exists): ",
 nav_insights:"Insights",h_insights:"Usage Insights",
 sub_insights:"Reference counts are computed live from current toggles. Trigger counts come from local session logs of Claude Code / Codex / OpenCode / zcode / WorkBuddy / WorkBuddy AI / Qoder (Cursor not supported yet). Codex matches the Codex App's \"runs\" definition: turns that read the skill or ran its scripts, counted once per turn; we scan all history while the App only counts since the feature shipped (2026-05), so older skills show larger numbers here. The first run scans local session history and may take a few seconds.",
@@ -338,5 +338,5 @@ m_no_desc_i:"No description yet",
 m_row_conflict:"Name exists in library, skipped",m_row_invalid:"Name must be lowercase/digits/hyphens",
 m_row_adopt:"Adopt",m_row_adopt_hint:"Source is in a standard skill dir — will move into library and leave a symlink (not a copy)",
 m_proj_label:"Project",m_empty_count:"places",
-radio_claude:".claude (Claude Code)",radio_codex:".codex (Codex)",radio_agents:".agents (general)",radio_zcode:".zcode (zcode)",radio_workbuddy:".workbuddy (WorkBuddy)",radio_workbuddy_ai:".workbuddy-ai (WorkBuddy AI)",radio_qoder:".qoder (Qoder)",radio_qoder_cn:".qoder-cn (Qoder CN)",radio_antigravity:".agent (Antigravity)"
+radio_claude:".claude (Claude Code)",radio_codex:".codex (Codex)",radio_opencode:".opencode (OpenCode)",radio_dsh:".dsh (DeepSeek Harness)",radio_agents:".agents (general)",radio_zcode:".zcode (zcode)",radio_workbuddy:".workbuddy (WorkBuddy)",radio_workbuddy_ai:".workbuddy-ai (WorkBuddy AI)",radio_qoder:".qoder (Qoder)",radio_qoder_cn:".qoder-cn (Qoder CN)",radio_antigravity:".agent (Antigravity)"
 }};

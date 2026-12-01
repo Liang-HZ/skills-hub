@@ -195,6 +195,17 @@ class CodexScanTests(unittest.TestCase):
         self.assertEqual(st["deploy-runbook"]["total"], 1)
         self.assertEqual(st["deploy-runbook"]["by_agent"]["codex"]["total"], 1)
 
+    def test_deepseek_harness_and_opencode_paths_counted(self):
+        cmd = ("cat /a/.dsh/skills/dsh-skill/SKILL.md && "
+               "cat /b/.config/opencode/skills/oc-global/SKILL.md && "
+               "cat /c/.opencode/skills/oc-project/SKILL.md")
+        self._write("2026/07/10/rollout-1.jsonl",
+                     codex_session_meta() + "\n" + codex_exec_line(cmd) + "\n")
+        st = usage_log.stats()
+        for name in ("dsh-skill", "oc-global", "oc-project"):
+            self.assertEqual(st[name]["total"], 1)
+            self.assertEqual(st[name]["by_agent"]["codex"]["total"], 1)
+
     def test_two_distinct_skills_in_one_line_both_counted(self):
         cmd = ("cat /a/.claude/skills/foo-skill/SKILL.md && cat /b/.agents/skills/bar-skill/SKILL.md")
         self._write("2026/07/10/rollout-1.jsonl",

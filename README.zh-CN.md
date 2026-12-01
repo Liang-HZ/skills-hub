@@ -8,12 +8,12 @@ Skills Hub 把本机所有 AI agent 技能收进一个本地库,并用真实数�
 
 ![Skills Hub 用量分析:每个技能在 Claude Code / Codex / OpenCode / zcode / WorkBuddy 上的真实触发次数,从未触发过的技能一目了然](docs/screenshot.png)
 
-所有技能(带 `SKILL.md` 的文件夹)的唯一真源放在本机的 `library/`,再链接到各个 agent 找技能的地方——Claude Code(`~/.claude/skills`)、Codex(`~/.codex/skills`)、通用 Agents(`~/.agents/skills`)、zcode(`~/.zcode/skills`)、WorkBuddy(`~/.workbuddy/skills`)、WorkBuddy AI(`~/.workbuddy-ai/skills`)、Qoder(`~/.qoder/skills`)、Qoder CN(`~/.qoder-cn/skills`)、Antigravity(全局 `~/.gemini/config/skills`,项目级 `.agent/skills`),或任意项目目录(`<项目>/.claude/skills` 等)。本机没有的那几族不会露出来占版面。按项目开关时会自动维护 `<git-common-dir>/info/exclude` 里的受管标记块(兼容 git worktree 与 monorepo 子目录,绝不触碰项目自身的 `.gitignore`),保持 `git status` 干净。改一处、处处生效;关掉开关只是摘链接,技能永远安全地留在库里。
+所有技能(带 `SKILL.md` 的文件夹)的唯一真源放在本机的 `library/`,再链接到各个 agent 找技能的地方——Claude Code(`~/.claude/skills`)、Codex(`~/.codex/skills`)、OpenCode(全局 `~/.config/opencode/skills`,项目级 `.opencode/skills`)、DeepSeek Harness(`~/.dsh/skills`)、通用 Agents(`~/.agents/skills`)、zcode(`~/.zcode/skills`)、WorkBuddy(`~/.workbuddy/skills`)、WorkBuddy AI(`~/.workbuddy-ai/skills`)、Qoder(`~/.qoder/skills`)、Qoder CN(`~/.qoder-cn/skills`)、Antigravity(全局 `~/.gemini/config/skills`,项目级 `.agent/skills`),或任意项目目录(`<项目>/.claude/skills` 等)。本机没有的那几族不会露出来占版面。按项目开关时会自动维护 `<git-common-dir>/info/exclude` 里的受管标记块(兼容 git worktree 与 monorepo 子目录,绝不触碰项目自身的 `.gitignore`),保持 `git status` 干净。改一处、处处生效;关掉开关只是摘链接,技能永远安全地留在库里。
 
 - **真实触发次数,不是估算**——每个技能今天/近7天/近30天/累计的用量,可按 agent 拆分,直接读各 agent 自己的本地记录。从没用过的技能会自己沉到列表底部。
 - **健康建议**——点名僵尸技能(处处启用、从不触发)、值得升全局的多项目技能,并粗估这些常驻注入的技能描述每个会话花掉你多少上下文 token。
 - **私有仓库备份 · 多机同步**——技能库本身就是 git 仓库、每次改动自动提交;绑定你自己的私有仓库后,一键拉取另一台电脑的改动并推送这边的。
-- **一个库,喂所有 agent**——Claude Code、Codex、OpenCode、zcode、WorkBuddy、WorkBuddy AI、Qoder / Qoder CN、Antigravity,或任何会读技能目录的工具;全局或按项目都行。
+- **一个库,喂所有 agent**——Claude Code、Codex、OpenCode、DeepSeek Harness、zcode、WorkBuddy、WorkBuddy AI、Qoder / Qoder CN、Antigravity,或任何会读技能目录的工具;全局或按项目都行。
 - **单文件,无需 npm/pip 安装**--只需 Python 3.9+ 和 Git。一个文件,一条命令。未安装 Git 时会显示安装引导。
 - **纯本地**——只监听 `127.0.0.1:7799`,不上传任何数据,所有数据源只读不改。
 - **步步可回退**——每次变更自动进本地 git 历史;删除只进回收站,从不真删。

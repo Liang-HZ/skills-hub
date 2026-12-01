@@ -17,7 +17,7 @@ os.environ.setdefault("SKILLS_HUB_ROOT", str(TMP / "hub"))
 sys.path.insert(0, str(REPO))
 import webui  # noqa: E402  (必须在设好 SKILLS_HUB_ROOT 之后导入)
 
-NEW_KINDS = ("zcode", "workbuddy", "workbuddy_ai", "qoder", "qoder_cn", "antigravity")
+NEW_KINDS = ("opencode", "dsh", "zcode", "workbuddy", "workbuddy_ai", "qoder", "qoder_cn", "antigravity")
 
 
 class KindsTests(unittest.TestCase):
@@ -51,9 +51,13 @@ class KindsTests(unittest.TestCase):
         for k in NEW_KINDS:
             self.assertIn(k, webui.KINDS)
             self.assertIn(k, webui.KIND_META)
+        self.assertEqual(webui.resolve_place("opencode"), self.home / ".config/opencode/skills")
+        self.assertEqual(webui.resolve_place("dsh"), self.home / ".dsh/skills")
         self.assertEqual(webui.resolve_place("zcode"), self.home / ".zcode/skills")
         self.assertEqual(webui.resolve_place("workbuddy_ai"), self.home / ".workbuddy-ai/skills")
         self.assertEqual(webui.resolve_place("antigravity"), self.home / ".gemini/config/skills")
+        self.assertEqual(webui.resolve_place("/p::opencode"), Path("/p/.opencode/skills"))
+        self.assertEqual(webui.resolve_place("/p::dsh"), Path("/p/.dsh/skills"))
         self.assertEqual(webui.resolve_place("/p::workbuddy"), Path("/p/.workbuddy/skills"))
         self.assertEqual(webui.resolve_place("/p::workbuddy_ai"), Path("/p/.workbuddy-ai/skills"))
         self.assertEqual(webui.resolve_place("/p::antigravity"), Path("/p/.agent/skills"))

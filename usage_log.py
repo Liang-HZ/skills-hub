@@ -29,7 +29,7 @@
   这里对齐它的口径:只认 response_item 里 exec 类工具调用的**命令文本**
   (会话文件里到处是 SKILL.md 字样——turn_context 每轮注入技能列表、输出回显、
   compacted 历史副本,全都不是触发);路径必须落在标准技能放置目录
-  (.claude/.codex/.agents/.agent/.zcode/.workbuddy/.workbuddy-ai/.qoder/.qoder-cn/.gemini/config,
+  (.claude/.codex/.opencode/.config/opencode/.dsh/.agents/.agent/.zcode/.workbuddy/.workbuddy-ai/.qoder/.qoder-cn/.gemini/config,
   可带 skills 子层)——在 skills-hub 库目录里开发技能不算使用;命中"读 SKILL.md"
   或"跑 <技能>/scripts/ 脚本"都算;**同一轮(turn_context 分界)同一技能只算一次**。
   语义即「触发轮数」,与 Codex App 的 runs 同口径(实测三个技能对齐度 93%-100%;
@@ -142,9 +142,9 @@ _LOCK = threading.Lock()
 _SENTINEL_DAY = "0000-00-00"   # 时间戳缺失/解析失败时的占位日:排序恒最早,不会污染"今日/近N天"
 # 只认标准技能放置目录下的路径(与 webui.KINDS 同一套目录族,可带 skills 子层,兼容 Windows 反斜杠)。
 # 库目录(library/<name>/SKILL.md)故意不匹配:在 skills-hub 里开发技能不算使用。
-_SKILL_PATH_RE = re.compile(r'\.(?:claude|codex|agents|agent|zcode|workbuddy|workbuddy-ai|qoder|qoder-cn|gemini[/\\]+config)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+SKILL\.md')
+_SKILL_PATH_RE = re.compile(r'\.(?:claude|codex|(?:config[/\\]+)?opencode|dsh|agents|agent|zcode|workbuddy|workbuddy-ai|qoder|qoder-cn|gemini[/\\]+config)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+SKILL\.md')
 # 隐式调用的另一半:跑了技能 scripts/ 目录下的脚本(与 Codex 自身检测同口径)
-_SKILL_SCRIPT_RE = re.compile(r'\.(?:claude|codex|agents|agent|zcode|workbuddy|workbuddy-ai|qoder|qoder-cn|gemini[/\\]+config)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+scripts[/\\]')
+_SKILL_SCRIPT_RE = re.compile(r'\.(?:claude|codex|(?:config[/\\]+)?opencode|dsh|agents|agent|zcode|workbuddy|workbuddy-ai|qoder|qoder-cn|gemini[/\\]+config)[/\\]+(?:skills[/\\]+)?([A-Za-z0-9][\w.-]*)[/\\]+scripts[/\\]')
 # Codex 里真正"发起执行"的 exec 类工具;apply_patch(编辑)、update_plan、read_mcp_resource 等都不算触发
 _CODEX_EXEC_TOOLS = {"exec_command", "exec", "shell", "local_shell", "container.exec"}
 

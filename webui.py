@@ -63,6 +63,8 @@ NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 KIND_META = {
     "claude":       {"icon": "C", "always": True},
     "codex":        {"icon": "X", "always": True},
+    "opencode":     {"icon": "O", "always": True, "rel": ".config/opencode/skills", "proj_rel": ".opencode/skills"},
+    "dsh":          {"icon": "D", "always": True},
     "agents":       {"icon": "A", "always": False},
     "zcode":        {"icon": "Z", "always": False},
     "workbuddy":    {"icon": "W", "always": False},

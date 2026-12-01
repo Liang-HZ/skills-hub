@@ -32,7 +32,7 @@ REPO = "https://github.com/Liang-HZ/skills-hub"
 # 给它加统计等于让一个本地工具往外回传。模拟板是 skills.liangai.org 上的公开页面,
 # 统计的是访客,不是任何人的技能库。website id 非密钥,可公开提交。
 HEAD = """<title>Skills Hub — interactive demo · 技能库在线模拟</title>
-<meta name="description" content="Try Skills Hub in your browser: one local library for every AI agent skill (Claude Code / Codex / OpenCode / zcode / WorkBuddy / WorkBuddy AI / Qoder / Antigravity), with real per-skill trigger counts. This is a simulation — nothing touches your machine.">
+<meta name="description" content="Try Skills Hub in your browser: one local library for every AI agent skill (Claude Code / Codex / OpenCode / DeepSeek Harness / zcode / WorkBuddy / WorkBuddy AI / Qoder / Antigravity), with real per-skill trigger counts. This is a simulation — nothing touches your machine.">
 <meta property="og:title" content="Skills Hub — interactive demo">
 <meta property="og:description" content="You've installed a pile of agent skills. Which ones actually fire? Click around a live simulation of Skills Hub.">
 <meta property="og:type" content="website">

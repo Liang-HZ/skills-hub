@@ -8,7 +8,7 @@
     "places": {
      "claude": "hub-link",
      "codex": "absent",
-     "opencode": "absent",
+     "opencode": "hub-link",
      "dsh": "absent",
      "agents": "absent",
      "zcode": "absent",
@@ -86,8 +86,8 @@
     "places": {
      "claude": "hub-link",
      "codex": "hub-link",
-     "opencode": "absent",
-     "dsh": "absent",
+     "opencode": "hub-link",
+     "dsh": "hub-link",
      "agents": "absent",
      "zcode": "hub-link",
      "workbuddy": "absent",
@@ -112,7 +112,7 @@
     "places": {
      "claude": "hub-link",
      "codex": "hub-link",
-     "opencode": "absent",
+     "opencode": "hub-link",
      "dsh": "absent",
      "agents": "hub-link",
      "zcode": "absent",
@@ -342,7 +342,7 @@
      "claude": "hub-link",
      "codex": "absent",
      "opencode": "absent",
-     "dsh": "absent",
+     "dsh": "hub-link",
      "agents": "absent",
      "zcode": "hub-link",
      "workbuddy": "absent",
